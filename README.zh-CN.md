@@ -1,116 +1,120 @@
-# TAIS — 信任感知重要性调度器（Trust-Aware Importance Scheduler）
+# TAIS v2 — 双尺度时间传输 e-见证与目标导向确认调度（`Witness-Sched`）
 
 [English](README.md) | **简体中文**
 
-**面向不可靠传感器与弱网 IoT 监测的闭环信任感知调度、自适应采样与因果空间漂移辨识框架。**
+[![Branch](https://img.shields.io/badge/branch-dev%2Ftais--v2-006d77?style=flat-square)](https://github.com/Sver0411/TAIS/tree/dev/tais-v2)
+[![Paper](https://img.shields.io/badge/IEEE%20TMC-12%E9%A1%B5%E8%AE%BA%E6%96%87%20(PDF)-1b365d?style=flat-square)](papers/tais-closed-loop-v2/manuscript.pdf)
+[![C11 Kernel](https://img.shields.io/badge/ESP32--S3%20C11-350%20B%2F%E8%8A%82%E7%82%B9%20%C2%B7%200%E5%A0%86%E5%86%85%E5%AD%98-0e7490?style=flat-square)](src/tais/witness/c11/)
+[![Audit](https://img.shields.io/badge/%E7%8B%AC%E7%AB%8B%E5%AE%A1%E8%AE%A1-72%2C192%E5%9C%BA%E5%9B%9E%E6%94%BE%20%C2%B7%200%E8%BF%9D%E8%A7%84-2a9d8f?style=flat-square)](results/v2/benchmark/manifest.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-slate?style=flat-square)](LICENSE)
 
-TAIS 将零分配 C11 传感器健康诊断（**SensorTrust**）、变化感知自适应采样（**AdaptiveSense**）、选择性二进制传输（**Binary v1**）、弱网数据鲜度与丢包闭环控制（**`TAIS-JALC`**）以及多节点因果空间 $k$-NN 漂移辨识整合在同一可复现评测体系中，系统研究检测质量、采样开销、通信字节与数据新鲜度（AoI）之间的权衡与失效边界。
+**面向受限丢包物联网的拜占庭容错序贯故障隔离与目标导向确认调度——全栈纯 Q16 定点整数实现，直接编译进 350 B/节点零堆内存 ESP32-S3 C11 内核。**
 
-[核心亮点](#核心亮点) · [系统架构](#系统架构) · [实验结果](#实验结果) · [C11 与硬件验证](#2-真实-esp32-s3--e220-硬件丢包验证与纯-c11-内核) · [快速开始](#快速开始) · [IEEE 论文 (PDF)](papers/tais-closed-loop/manuscript.pdf)
+> **分支说明：** 本分支（`dev/tais-v2`）承载全新重构的 **TAIS v2（`Witness-Sched`）**（目标期刊：*IEEE Transactions on Mobile Computing*）。前期单节点链路自适应基线（`TAIS v1 / JALC+KNN`）完整保留在 [`main`](https://github.com/Sver0411/TAIS/tree/main) 分支，互不干扰。
+
+[核心战绩](#核心战绩一览) · [系统架构](#系统架构) · [主基准实验](#1-主盲测基准mit-intel-berkeley-54节点室内无线传感网) · [多故障与抗造Kalman](#2-多故障类型毛刺免疫与抗造自适应-kalman-正面对决) · [瑞士高山野外验证](#3-第二套独立真实数据集epfl-sensorscope-瑞士高山气象网) · [形式化验证与ESP32-S3](#4-形式化数学定理与-esp32-s3-c11-内核剖析) · [一键复现](#快速复现) · [阅读论文 PDF](papers/tais-closed-loop-v2/manuscript.pdf)
 
 ---
 
-## 核心亮点
+## 核心战绩一览
 
-当传感器读数发生突变时，边缘节点需要同时判断：这是真实环境事件、传感器故障/漂移，还是可以继续休眠省电？TAIS 给出了从单节点算法到真实多节点传感网与嵌入式 C11 落地的完整实证：
+在 **两套完全独立的真实物理世界传感器网络数据集**（**MIT Intel Berkeley 54 节点室内办公楼** + **瑞士 EPFL SensorScope 海拔 2,400 米高山露天部署**）与 **24 条真实 ESP32-S3 + E220 Sub-GHz LoRa 硬件丢包迹线** 上，累计完成 **72,192 场独立审计回放**（主实验 **35,882,084 帧** 逐帧核账 **0 次超预算违规**）：
 
-- **三维闭环调度器 `TAIS-JALC`**：4+1 状态轻量闭环控制器（5 个主控超参数、严格复用 Binary v1、AoI 硬保底预留与丢包/带宽反馈），在 30% 丢包与 Gilbert-Elliott 突发衰落下较开环基线提升接收端 F1 **+10.6 至 +11.6 pp**（$p_{\text{Holm}} < 0.05$），并将 Run-P95 有限有效值 AoI 从 **140–190 s** 压制在 **42–51 s**。
-- **真实 ESP32-S3 + E220 硬件日志与纯 C11 零分配内核**：在 **24 组实测 Sub-GHz LoRa 丢包日志**（3,359 次物理射频尝试）上较 `A5` / `Fixed-20` 提升 F1 **+7.74–9.46 pp**，P95 AoI 从 **225.9 s** 压至 **46.4 s** 且物理射频占空比更低；纯 C11 实现仅占 **1,072 B 静态 RAM** 与 **7,643 B ESP32-S3 Flash**，27 条轨迹 100% 逐帧一致。
-- **54 节点真实传感网外部效度与空间漂移辨识**：在 **MIT Intel Berkeley 54 节点**真实温湿度数据（182 万有效行、12 天连续留出块平均覆盖率 76.4%）上，弱网下将真实 P95 AoI 降低 **−912 s**；因果空间 $k$-NN 将单传感器漂移误报压低 **−75.0%**，并在共同环境事件上以 **+45.4 pp** 显著战胜等成本负对照 `NullSpatial`。
-- **诚实边界披露**：完整记录有效区间与明确退化边界（$\le 10\text{ s}$ 极短脉冲、600 s 平滑缓变、强噪声、未校准暖通晨间升温及单节点局部缓变事件）。
+| 核心维度 | `Witness-Sched`（本方法） | 最强 / 关键对比基线 | 领先幅度 |
+| :--- | :---: | :---: | :--- |
+| **主动确认 vs. 同解码器被动汇报** *(中预算 24 TX / 5 min)* | 单点 **85.94%** · 群体 **67.46%** · 综合 **70.28%** | `Passive-Witness`：63.54% · 49.34% · 52.10% | **0 额外流量**换来单点 **+22.40 pp** (`p=0.0030`)、群体 **+18.23 pp** (`p=1.95e-8`)、综合 **+18.18 pp** |
+| **下行点名效率** *(每回包解决嫌疑比例)* | **65–79%** *(每发出点名 36.8–43.1%)* | `Whittle-AoI` / `Correlated-AoI`：**0–1%** | 诊断有效率提升约 **100 倍**，且发包次数少 **4–9 倍** |
+| **突发阶跃偏置（$\pm 3.5^\circ$C）** *(15 分钟限时召回)* | **67.19%** *(延迟 7.46 min)* | `Passive`：10.94% · `Whittle-AoI`：6.25% | 比被动汇报高 **6.1 倍**，比 Whittle-AoI 高 **10.8 倍** |
+| **瞬态 $\pm 5.0^\circ$C 单点毛刺免疫** *(误锁存率 ↓)* | **38.54%** | `Kalman`：100% · `ACI`：99.48% · `PCA`：97.40% | 误锁存率直降 **2.6 倍**（主动复查顺手给毛刺节点“洗白”） |
+| **对抗加强版 Huber 自适应 Kalman** *(5 场景中预算)* | 综合召回 **72.60%** @ 风险 **12.39%** | `Adaptive-Kalman-Robust`：**32.21%** @ 12.11% | 同等低误报下高出 **+40.39 pp**（原版 Kalman 误报高达 64.35%，差 **5.2 倍**） |
+| **高预算上限 & 真实断网压力** *(48 TX / 5 min；Mar. 10–11)* | **95.87%** 召回（**3.81 min**）· 达无上限理论值的 **96%** | `Oracle-Dense-Ref`（无丢包无预算天花板）：100% | 在共享有损无线预算下逼近无上限理论天花板 |
+| **瑞士高山露天 WSN** *(EPFL SensorScope 20 站, 12 TX/5 min)* | 单点 **49.48%** · 受损参考 **45.83%** @ **8.36%** 风险 *(Alpine-$\delta$)* | `ACI`：51.48% · `Kalman`：70.42% · `PCA`：79.48% 风险 | 干净会话误报低 **6.2–9.5 倍**；零字节足迹外回退自动接管 **81.72%** 报告 |
+| **ESP32-S3 单片机纯 C11 内核** *(Xtensa LX7 GCC 14.2)* | **350 B/节点** 状态 · **8,264 B `.text`** · **0 堆内存** | **59,732** 次 Python↔C11 逐比特对齐（UBSan 零报错） | ARM64 平均 **0.305 µs/次** · 静态栈仅 **1,328 B**（`1,239` 条指令） |
 
-![TAIS 图形摘要](papers/tais-closed-loop/graphical_abstract.png)
+---
 
 ## 系统架构
 
-![TAIS 系统软件架构：因果采样、SensorTrust C11 健康门控、AdaptiveSense 变化检测、策略/上传决策、Binary v1 编解码与独立接收端。](docs/assets/readme/architecture.png)
+![双尺度时间传输 e-见证与目标导向确认调度闭环架构图](results/v2/figures/fig0_architecture.png)
 
-所有决策严格保持因果性（零未来信息泄露）：到期样本依次经过 `SensorTrust` C11 健康门控、`AdaptiveSense` 变化分析（可选叠加 $k=4$ 因果空间参考残差）、`TAIS-JALC` / `GateOnly` / `JO-SU` 采样与上传决策，最终经无状态 Binary v1 编解码与独立接收端重构状态。
+在真实物联网中，传统方案同时撞上四堵墙：**多分钟异步延迟**让同步空间检测直接失明（`TAIS-v1-JALC+KNN` 召回跌至 `2.08%`）；**空调开关与高山暴晒起云**让高斯滤波误报炸锅（`Spatial-Kalman-Active` 误报风险达 `64.35%` 室内 / `70.42%` 高山）；**3–5 节点抱团漂移**污染局部邻域方法（`ACI` / `Dynamic-PCA`）；**纯新鲜度 AoI 调度器**把 `99%` 以上的点名额度浪费在健康节点上。
 
----
+`Witness-Sched` 在纯 Q16 定点整数（$Q_{16} = 65{,}536$）内将四个模块闭环协同，且所有阈值与增益均在物理隔离的 3 天前缀上一次性锁死：
 
-## 实验结果
-
-### 1. 事件动态区间与弱网退化边界
-
-在 20 组扫参种子与 20 组独立留出种子（共 21,000 次运行）上，`TAIS-JALC` 完整刻画了有效增益区间与失效边界：
-
-![不同事件持续时间与幅值下的 F1 相图及增量热力图。](results/phase5/analysis/figures/fig01_axis_a_dynamics_phase_map.png)
-
-- 在 **20–45 s 中短突发事件**上较 `A5` 提升接收端 F1 **+8.6 至 +24.5 pp**；同时明确标注 $\le 10\text{ s}$ 极短脉冲、600 s 平滑缓变与 7× 强噪声为显式退化区间。
-
-![0–30% 丢包、Gilbert-Elliott 突发丢包及 600–1200 B/min 带宽上限下的 F1 与 P95 AoI 曲线。](results/phase5/analysis/figures/fig02_axis_b_link_degradation_boundary.png)
-
-- 在 **30% 丢包与 Gilbert-Elliott 突发丢包**（含 `600 B/min` 严苛带宽上限）下较 `A5` 提升 **+10.6 至 +11.6 pp**（$p_{\text{Holm}} < 0.05$），P95 有限 AoI 稳定保持在 **42–51 s**。
-
-### 2. 真实 ESP32-S3 + E220 硬件丢包验证与纯 C11 内核
-
-![24 组实测 ESP32-S3 + E220-400T22D 无线丢包日志上的检测 F1、数据鲜度 AoI 与实测物理射频占空比。](results/phase5_hw_trace/fig05_e220_hardware_trace_validation.png)
-
-在 24 组实测 ESP32-S3 + E220-400T22D 硬件丢包轨迹（来自 [EventGuard-LoRa](https://github.com/Sver0411/EventGuard-LoRa)）上，`JALC-Full` 较 `A5` 提升 **+7.74 pp**、较 `Fixed-20` 提升 **+9.46 pp**（$p_{\text{Holm}} \le 0.0175$），P95 有限 AoI 从 **225.9 s** 压至 **46.4 s**，且物理 E220 射频发射时长低于 `Fixed-20`（`41.6 s` vs. `43.8 s/seed`）。
-
-| 纯 C11 零分配实现（[`src/tais/closed_loop/c11/tais_jalc.c`](src/tais/closed_loop/c11/tais_jalc.c)） | 实测指标 |
-| :--- | :--- |
-| 控制器静态 RAM（`sizeof(tais_jalc_t)`） | **1,072 B**（零堆分配 / 零 `malloc`） |
-| 联合双通道 `SensorTrust` 总静态 RAM | **3,328 B**（**3.25 KB**，不足 ESP32-S3 SRAM 的 0.7%） |
-| ESP32-S3 Xtensa LX7（`-Os`）交叉编译体积 | **7,643 B `.text`**，`0 B .data`，`0 B .bss` |
-| 单步联合耗时与一致性验证 | **1.44 µs/次**（27 条完整轨迹 **100% 逐帧一致**） |
-
-### 3. 真实 54 节点传感网外部效度与因果空间漂移辨识
-
-在 MIT CSAIL Intel Berkeley 54 节点真实温湿度数据集（231 万原始行审计、12 天连续留出块平均覆盖率 **76.4%**、零未来插值、保留真实断网日）上开展两项外部效度验证：
-
-![54 节点覆盖率审计与真实背景叠加实测 E220 链路的检测与新鲜度曲线。](results/phase6_intel_berkeley/figures/fig01_intel_berkeley_coverage_and_external_validity.png)
-
-- **真实传感背景 × 实测 E220 硬件丢包（5,400 次运行）**：在 `e220_random_30` 下，`JALC-Full` 将真实 P95 有限 AoI 从 `A5` 的 **2,225 s（37.1 分钟）** 压至 **1,313 s（21.9 分钟，−912 s，$p_{\text{Holm}}=0.0258$）**、AoI 违约率下降 **−44.2 pp**、Recall 提升 **+15.6 pp**；同时如实记录未校准固定噪声底座面对真实暖通晨间升温（`+5–9 °C`）时的背景误报偏移。
-
-![漂移误报压制、干净日虚假漂移、NullSpatial 负对照检验与单节点缓变边界。](results/phase6_intel_berkeley/figures/fig02_spatial_identifiability_drift_vs_events.png)
-
-- **因果空间 $k$-NN 漂移辨识 vs. 单通道与等成本负对照 `NullSpatial`（3,600 次运行）**：
-
-| 场景（各 240 次留出运行） | 指标 | `SingleChannel` | `SpatialKNN` | `NullSpatial` | 日期整簇配对效应（$p_{\text{Holm}}$） |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| **`single_drift`** | 漂移所致环境误报/次 ↓ | `1.58` | **`0.40`** | `0.61` | 较 `SingleChannel` **−75.0%**（$p=0.0270$ ✓） |
-| **`single_drift`** | 漂移正确检出率 ↑ | `0.0%` | **`88.3%`**（正常日 **96.5%**） | `87.5%` | 较 `SingleChannel` **+88.3 pp**（$p=0.0270$ ✓） |
-| **干净无干预日** | 全日虚假漂移触发/次 ↓ | `0.00` | **`0.78`** | `2.17` | 较 `NullSpatial` **−63.8%**（$p=0.0258$ ✓） |
-| **`common_env_event`** | 共同环境事件召回率 ↑ | `85.8%` | **`85.8%`** | `40.4%` | 零损失；较 `NullSpatial` **+45.4 pp**（$p=0.0270$ ✓） |
-| **`drift_plus_local_fast`** | 漂移期叠加快事件召回 ↑ | `23.3%` | **`88.3%`** | `88.3%` | 较 `SingleChannel` **+65.0 pp**（$p=0.0270$ ✓） |
-| **`local_slow_event`**（诚实边界） | 单节点局部缓变召回 | `85.8%` | **`30.8%`** | `40.4%` | **−55.0 pp** 物理不可辨识边界（$p=0.0270$） |
-
-### 4. 基础检测–通信权衡与模块消融
-
-仓库同时完整归档了 14 个基准工作点的检测–通信–新鲜度权衡曲线、完整三因素模块消融（17,280 次运行、78 项 Holm 校正检验）以及有界风险采样的负向门控记录，便于按需核查：[论文摘要](docs/TAIS_PAPER_SUMMARY_ZH.md) · [模块消融报告](docs/MODULE_ABLATION_RESULTS_ZH.md) · [稳健采样分析](docs/PHASE4_RESULTS_ZH.md) · [三维闭环边界报告](docs/PHASE5_BOUNDARY_RESULTS_ZH.md) · [硬件与 C11 报告](docs/PHASE5_5_HW_TRACE_AND_C11_ZH.md) · [真实 54 节点与空间辨识报告](docs/PHASE6_REAL_DATA_SPATIAL_ZH.md)。
+1. **宏观足迹不相交斜率传输（`SEP-7` + 零字节足迹外回退）：** 从两两足迹互不相交的远距节点中位数估计公共环境斜率（**Theorem 1**），把几分钟前的异步邻居读数精准“搬运”到当前时刻；在严苛低占空比或稀疏带状拓扑下，零额外字节自动切换 11 节点足迹外多数面板（紧预算覆盖率 **99.22% vs. 28.11%**，高山 2.2 km 山谷自动覆盖 **81.72%**）。
+2. **微观预热锚定局部差分（`NEAR-9` + 多米诺剥离）：** 通过开机预热基准差分抵消跨天空调偏移（去掉后误报暴涨 **+48%**），并在局部中位数计算前剔除已锁存/二级嫌疑邻居，防止受损参考节点带偏判定。
+3. **精确 Q16 任意时刻有效 e-检测器：** 将双尺度残差等级送入满足精确有理数 Ville 不等式的整数资金过程（**Theorem 2**，$H = M = 24$，平稳误报上界 $4.17\%$），以确定性两次强命中锁存天然过滤偶发毛刺。
+4. **目标导向 Q16 主动确认调度器：** 将未决嫌疑节点直接转化为 6 字节精准单点复查授权，严格计入与所有基线**完全相同的 5 分钟 TX/字节/空口时长上限**，每次回包精准解决 **65–79%** 的真实嫌疑。
 
 ---
 
-## 快速开始
+## 1. 主盲测基准（MIT Intel Berkeley 54 节点室内无线传感网）
+
+共 **40,320 场主回放**（`Mar. 2–9` 全盲测试 + `Mar. 10–11` 真实断网压力；6 场景 × 10 策略 × 3 档严格等预算 + 无上限参考 × 24 条 E220 实机丢包迹线；**35,882,084 帧独立审计 0 违规**）：
+
+![中预算下 10 种策略跨 6 个场景的盲测全面对比](results/v2/figures/fig2_scenario_comparison.png)
+
+![紧/中/宽三档严格等预算前沿曲线对比](results/v2/figures/fig1_budget_frontier.png)
+
+![下行点名诊断有效率与群体漂移检出延迟对比](results/v2/figures/fig3_witness_sharing_and_latency.png)
+
+- **全预算档位全面压制：** 相比同解码器被动汇报，在紧/中/宽三档预算下综合召回分别提升 **+13.19 pp / +18.18 pp / +6.56 pp**；宽预算（48 TX / 5 min）召回高达 **95.87%**、平均延迟仅 **3.81 分钟**。
+- **真实断网压力（Mar. 10–11）：** 单点漂移召回 **88.54%**，达到无丢包无预算天花板（`92.71%`）的 **96%**。
+
+---
+
+## 2. 多故障类型、毛刺免疫与抗造自适应 Kalman 正面对决
+
+在额外 **20,352 场独立审计扩展回放**（0 违规）中，系统验证了跨故障类型鲁棒性、组件消融与强基线公平性：
+
+![多故障阶跃与毛刺免疫、抗造自适应 Kalman 对比以及瑞士高山 SensorScope 泛化结果](results/v2/figures/fig5_extensions_and_alpine.png)
+
+- **突发阶跃偏置（$\pm 3.5^\circ$C）：** 限时召回 **67.19%**，是 `Passive-Witness`（`10.94%`）的 **6.1 倍**、`Whittle-AoI`（`6.25%`）的 **10.8 倍**，并全面领先 `Kalman`、`ACI` 与 `Dynamic-PCA`。
+- **瞬态 $\pm 5.0^\circ$C 单点毛刺免疫：** 面对间隔 20 分钟的三次单点尖峰毛刺，`Kalman`（`100.00%`）、`ACI`（`99.48%`）、`PCA`（`97.40%`）几乎全军覆没误报警；`Witness-Sched` 仅 **38.54%**（降低 **2.6 倍**），因为主动确认在 48 秒后拉回正常读数并迅速清空毛刺累积证据。
+- **Huber 门控 + 遗忘因子自适应 Kalman 对照：** 将 `Adaptive-Kalman-Robust` 调优到与 `Witness-Sched` 相同的干净会话风险（`12.11% vs. 12.39%`）后，其综合召回直接崩塌至 **32.21%**（落后 `Witness-Sched` 的 `72.60%` 整整 **−40.39 pp**），证明线性高斯模型在真实空调非平稳场中存在本质的“召回-风险墙”。
+- **组件消融结论：** 去掉预热锚定导致误报风险飙升 **+49%**；去掉足迹外回退导致紧预算斜率覆盖暴跌 **−71.12 pp**；去掉多米诺剥离导致受损参考场景召回掉 **−3.38 pp** 且误报风险升至 `13.16%`；去掉二级抢占导致单点/混合召回分别掉 **−6.77 / −9.90 pp**。
+
+---
+
+## 3. 第二套独立真实数据集：EPFL SensorScope 瑞士高山气象网
+
+在海拔 **2,280–2,466 米**、跨度 **2.2 公里**、高差 **186 米** 的瑞士大圣伯纳德高山露天传感网上（仅用 `Sep. 26–28` 3 天前缀自动剔除 3 个硬件损坏站点 `#6/#18/#19`，在 `Sep. 29–Oct. 6` 8 天全盲数据上运行 **9,216 场零样本 + 2,304 场 Alpine-$\delta$ 回放，12 TX / 5 min，0 违规**）：
+
+- **零样本自保护（Indoor-$\delta = 2.5^\circ$C）：** 前缀 Ville 门控自动识别高山剧烈温差并切入 3-hit 保守增益，将干净风险死死压在 **8.78%**，而 `ACI`（`51.48%`）、`Kalman`（`70.42%`）、`PCA`（`79.48%`）全部陷入大规模误报风暴；零字节足迹外回退自动接管 **81.72%** 的评分报告。
+- **前缀适配高山实质故障包络（Alpine-$\delta = 3.5^\circ$C，零测试集泄露）：** 前缀 Ville 门控立即通过满血 2-hit 认证（$u_2 = 1.96\%$），全场景召回暴涨 **+11.98 至 +16.15 pp**（单点 **49.48%**、群体 **38.02%**、混合 **35.94%**、受损参考 **45.83%**），**同时干净会话风险反而进一步降至 `8.36%`**，比 `Passive-Witness (Alpine-δ)` 仍高出 **+10.42 pp 单点 / +11.98 pp 混合 / +5.47 pp 受损参考**。
+
+---
+
+## 4. 形式化数学定理与 ESP32-S3 C11 内核剖析
+
+![定理门控 T1–T2、系统属性门控 P1–P2 与 ESP32-S3 纯 C11 嵌入式内核资源审计](results/v2/figures/fig4_theorem_gates.png)
+
+- **Theorem 1（Gate T1，8,368 项验证通过）：** 任意连续 5 节点拜占庭抱团无法控制 `SEP-7` 或 11 节点足迹外面板的奇数中位数。
+- **Theorem 2（Gate T2，14,503 项验证通过）：** 精确 Q16 定点整数资助过程满足有理数 Ville 不等式（$H = M = 24$，平稳上界 $4.17\%$）且确定性 2-hit 锁存。
+- **Property 1（Gate P1，53,014 项验证通过）：** 严格因果非前瞻（对未来数据任意篡改完全不变）且跨全部 72,192 场回放 0 预算违规。
+- **Property 2（Gate P2，59,732 项验证通过）：** 纯 `-std=c11 -Werror` + UBSan 与 Python 逐比特完全一致（27,518 次完整状态转移）；`xtensa-esp32s3-elf-gcc 14.2.0` 交叉编译结果仅 **8,264 B `.text`**、**`.data=.bss=0 B`**、**350 B/节点** 持久内存、**1,328 B** 静态栈、**0 个堆分配符号**，ARM64 平均 **0.305 µs/次**。
+
+---
+
+## 快速复现
 
 ```sh
-git clone --recurse-submodules https://github.com/Sver0411/TAIS.git
+git clone -b dev/tais-v2 https://github.com/Sver0411/TAIS.git
 cd TAIS
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements-lock.txt
 python -m pip install -e . --no-build-isolation
-python -m pytest tests/test_core_stream.py tests/test_wire_codec.py tests/test_closed_loop.py tests/test_closed_loop_c11_parity.py tests/test_phase6_real_data.py -q
+
+# 1. 运行全部 57 项核心单元、C11 逐比特一致与门控验证测试
+PYTHONPATH=src:scripts python -m pytest tests/test_witness_core.py tests/test_witness_benchmark.py -q
+
+# 2. 校验全部 SHA-256 摘要并重新生成论文表格与 12 页 PDF
+python scripts/build_v2_paper_tables.py
+cd papers/tais-closed-loop-v2 && tectonic -X compile manuscript.tex
 ```
 
-运行本地端到端演示：
+全量回放复现脚本位于 `scripts/`：`run_v2_benchmark.py`（主实验 40,320 场）、`run_v2_extensions.py`（扩展实验 20,352 场）、`run_v2_sensorscope.py`（高山零样本 9,216 场）与 `run_v2_sensorscope_alpine_delta.py`（高山 Alpine-$\delta$ 2,304 场）。
 
-```sh
-python examples/tais-core/run.py --scenario missing_cross_long --seed 20 \
-  --pace 0 --ui quiet --verify --out results/scratch/quickstart-01
-python examples/tais-core/view_run.py results/scratch/quickstart-01 --tail 12
-```
+## 开源协议
 
-详细配置见 [快速开始文档](docs/QUICKSTART.md)、[IEEE 论文 (PDF)](papers/tais-closed-loop/manuscript.pdf) 与 [论文构建说明](papers/tais-closed-loop/README.md)。
-
-## 相关研究栈与许可证
-
-TAIS 位于四层可复现 AIoT 研究栈的 **L2 · 自适应观测与可信门控层**：
-
-- **L1 · 可信感知：** [SensorTrust](https://github.com/Sver0411/SensorTrust)
-- **L2 · 自适应观测：** [AdaptiveSense](https://github.com/Sver0411/AdaptiveSense) · [TAIS](https://github.com/Sver0411/TAIS)
-- **L3 · 数据鲜度与弱网传输：** [EventGuard-LoRa](https://github.com/Sver0411/EventGuard-LoRa) · [NetAdapt-IoT](https://github.com/Sver0411/NetAdapt-IoT) · [IoT-MPQUIC-Scheduler](https://github.com/Sver0411/IoT-MPQUIC-Scheduler)
-- **L4 · 故障韧性与 CPS 验证：** [EdgeFaultLab](https://github.com/Sver0411/EdgeFaultLab) · [TinyEdgeBench](https://github.com/Sver0411/TinyEdgeBench) · [Smart-Agriculture-Edge-AI](https://github.com/Sver0411/Smart-Agriculture-Edge-AI) · [AgriTwin-CPS](https://github.com/Sver0411/AgriTwin-CPS)
-
-项目代码与文档采用 [MIT 许可证](LICENSE)。
+本项目基于 [MIT License](LICENSE) 开源。公开基准数据遵循 MIT CSAIL Intel Berkeley 与 EPFL SensorScope 原始许可条款。
