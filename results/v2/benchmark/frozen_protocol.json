@@ -1,0 +1,290 @@
+{
+  "prefix_dates": [
+    "2004-02-28",
+    "2004-02-29",
+    "2004-03-01"
+  ],
+  "held_out_dates": [
+    "2004-03-02",
+    "2004-03-03",
+    "2004-03-04",
+    "2004-03-05",
+    "2004-03-06",
+    "2004-03-07",
+    "2004-03-08",
+    "2004-03-09"
+  ],
+  "blind_confirmatory_dates": [
+    "2004-03-10",
+    "2004-03-11"
+  ],
+  "frozen_operating_point": {
+    "lambda_q16_mC_per_cm": 131072,
+    "nu_q16_mC_per_ms": 55,
+    "epsilon_per_mote_mC": 0,
+    "delta_mC": 2500
+  },
+  "protocol_version": 3,
+  "calibration_only": true,
+  "session_start_ms_of_day": 32400000,
+  "session_length_ms": 10800000,
+  "warmup_ms": 3600000,
+  "assessment_window_ms": 600000,
+  "deadline_ms": 900000,
+  "budget_window_ms": 300000,
+  "scenarios": [
+    "clean_background",
+    "single_drift",
+    "cohort_multi_drift",
+    "common_env_ramp",
+    "drift_plus_event",
+    "corrupted_ref_stress"
+  ],
+  "policies": [
+    "Witness-Sched",
+    "Passive-Witness",
+    "Whittle-AoI",
+    "Correlated-AoI",
+    "Innovation-Trigger",
+    "Spatial-Kalman-Active",
+    "Dynamic-PCA",
+    "Adaptive-Conformal-AgeBlind",
+    "TAIS-v1-JALC+KNN",
+    "Oracle-Dense-Ref"
+  ],
+  "budgets": [
+    {
+      "name": "tight",
+      "tx": 12,
+      "bytes": 216,
+      "aux_us": 365400
+    },
+    {
+      "name": "medium",
+      "tx": 24,
+      "bytes": 432,
+      "aux_us": 730800
+    },
+    {
+      "name": "generous",
+      "tx": 48,
+      "bytes": 864,
+      "aux_us": 1461600
+    }
+  ],
+  "frozen_model_sha256": {
+    "correlation": "42447366a4989476050af2c8a177516757ec1c3592daea2dd18af291e7999e50",
+    "latent": "e7a9209d2a94acc2c22de71d5d4efe650f9b9f7e1d533e89fcdac544024684ee",
+    "latent_q": "cb98801de5e3f16fb9afde392c2d6ccd03b4bdce910d22138de6572f3e2ecfae",
+    "bias_q": "34aebfe0f362bd301672314f24b2a891dc0b0c1fc557977e7a4402803fddd227",
+    "noise": "31c532774689f9a2f237051099b2d84bb9f56d779a4e68c94cadcc3f80a2bd21",
+    "initial": "88a843feb5d4649addc7cf0e37cf38f28c9e656c1ee5cc27aa2c8e6e9a8f1786",
+    "pca_mean": "2119e2ce7fd15ce019c173a4b808365e914ddf8bf0f6600c84ec66eb532e2002",
+    "pca_scale": "7cebcecf67a24667afc7bb0921af5777e6ae75f3dadbc344462c7756263e3406",
+    "pca_loadings": "a4d6b5578baefcd3d80f974d5f12c2e3113dcccf2b49c8d126859be8e9593e61",
+    "pca_threshold": "e57328b4c46ab28aa0c22b2bdb5cb370b0950985ef5face62c93ebb370f22442",
+    "conformal_scores": "40bd2e1681f8621eed7e9a5c81b803b0beb00cf4efd36436ce24805a160dd620",
+    "innovation_scale": "0832027e6dba6f46bec26c1949e335a4a219394cf25bae079c09453383561f52",
+    "cohort_centers": "247e1a9a6fb1ef11cbe3efa17991a6f56bc56e5062e5af5a44e2746f0af42fad",
+    "pair_bounds_mC": "9a8b224f8135bc388fa0b3f0fc6b658f26821a7aece92a744def04e77495ded8",
+    "pair_overlap": "c9c525c594dd045ef1e140224fb13af4121f6ac56d4efe77f2ee7af103d39383",
+    "pair_offsets_mC": "dac5f638fef199a99539987841442210a5fb179eb59879917efe90b155cc0575"
+  },
+  "phase3_calibration_sha256": {
+    "rosters": "e1978fc28b856e84d37ea7c67f29c8764feecf51fca83293bb523b6430a9fef4",
+    "thresholds_mC": "671d3a3dae38c9bfc5f2239cb516652ff3e763e0123737f7c837c7ec318baeef",
+    "gains_q16": "8ff5520a9ba7ef82ac5a29c88117e5a907cd278471a9518222d49a11e4ced9e0"
+  },
+  "dense_reference": "Lossless causal raw stream using the shared truth-blind decoder",
+  "frame_bytes": {
+    "uplink": 20,
+    "grant": 16,
+    "response": 24,
+    "ack": 12
+  },
+  "frame_aux_proxy_us": 30450,
+  "exclusive_channel_occupancy_ms": 31,
+  "channel": "Cyclic hardware outcome per primary frame; successful data gets a charged ACK.",
+  "mac": "Serialized paced admission, same-window ACK reservations, grant expiry, and confirmation priority.",
+  "traces": [
+    {
+      "regime": "e220_burst_20",
+      "id": "uniform_budget_burst_sample_20_seed31",
+      "attempts": 126,
+      "ack_rtt_ms": 743.095,
+      "hardware_log_sha256": "19eec9831a947fe695a967cc9a4d17b1d6be8dfba4d3dd25b8c819f362fd2d1b"
+    },
+    {
+      "regime": "e220_burst_20",
+      "id": "uniform_budget_burst_sample_20_seed32",
+      "attempts": 137,
+      "ack_rtt_ms": 743.141,
+      "hardware_log_sha256": "818a438a1f774a8f4f415ac37823f3d28bb72fe4799aa903ae0693d827669fd4"
+    },
+    {
+      "regime": "e220_burst_20",
+      "id": "uniform_budget_burst_sample_20_seed33",
+      "attempts": 132,
+      "ack_rtt_ms": 743.102,
+      "hardware_log_sha256": "c52da799c0e9f8df2855c7b75a8f42eaa508552361020d0bc5301cb4211e10a1"
+    },
+    {
+      "regime": "e220_burst_20",
+      "id": "uniform_budget_burst_sample_20_seed34",
+      "attempts": 136,
+      "ack_rtt_ms": 743.125,
+      "hardware_log_sha256": "863fa5d637f55e14d6ff0d074a6026873d08f741bfc8585df591556cf2efe65e"
+    },
+    {
+      "regime": "e220_burst_20",
+      "id": "uniform_budget_burst_sample_20_seed35",
+      "attempts": 134,
+      "ack_rtt_ms": 743.143,
+      "hardware_log_sha256": "8f1cb90d467ffe9dc3a8183035f56b4282e513ee2e64ff2eeda30af1a44e72a7"
+    },
+    {
+      "regime": "e220_burst_20",
+      "id": "uniform_budget_burst_sample_20_seed36",
+      "attempts": 134,
+      "ack_rtt_ms": 743.199,
+      "hardware_log_sha256": "ce2070995d5b33032703dcded33aa180b43924b4761c160e7843b1088b80c65e"
+    },
+    {
+      "regime": "e220_burst_30",
+      "id": "uniform_budget_burst_sample_30_seed31",
+      "attempts": 137,
+      "ack_rtt_ms": 743.112,
+      "hardware_log_sha256": "2c53e556d9cf47840e57015295f425e510185e6a78659d1fcc28bdd0784407cc"
+    },
+    {
+      "regime": "e220_burst_30",
+      "id": "uniform_budget_burst_sample_30_seed32",
+      "attempts": 142,
+      "ack_rtt_ms": 743.119,
+      "hardware_log_sha256": "f5011ddf382004108af9950c472967789b22f7d3b00f6da7894ddf328b94e7f5"
+    },
+    {
+      "regime": "e220_burst_30",
+      "id": "uniform_budget_burst_sample_30_seed33",
+      "attempts": 129,
+      "ack_rtt_ms": 743.119,
+      "hardware_log_sha256": "f87670a3686bf77eed76b91f13ad5c7b2ad01548958a67441269b614d34987a8"
+    },
+    {
+      "regime": "e220_burst_30",
+      "id": "uniform_budget_burst_sample_30_seed34",
+      "attempts": 141,
+      "ack_rtt_ms": 743.057,
+      "hardware_log_sha256": "09c04c44daac6e207ad605ccf5b6d6c25275c99c2acc12ba2a4c7263ad5e2aa0"
+    },
+    {
+      "regime": "e220_burst_30",
+      "id": "uniform_budget_burst_sample_30_seed35",
+      "attempts": 141,
+      "ack_rtt_ms": 743.168,
+      "hardware_log_sha256": "cbfc9accc84888b6a1c1088019decf579d8cf5215d8c672f28237abfe4aa026c"
+    },
+    {
+      "regime": "e220_burst_30",
+      "id": "uniform_budget_burst_sample_30_seed36",
+      "attempts": 145,
+      "ack_rtt_ms": 743.135,
+      "hardware_log_sha256": "39c70c8d4b6f8733d7e0b14bffcc42bb9978ce485a32d826408812f58ccfba94"
+    },
+    {
+      "regime": "e220_random_20",
+      "id": "uniform_budget_random_copy_20_seed31",
+      "attempts": 144,
+      "ack_rtt_ms": 743.137,
+      "hardware_log_sha256": "3f42f7e46d98d7d60b0d0c0186676d02f6e555964957a6247e277188b5cad792"
+    },
+    {
+      "regime": "e220_random_20",
+      "id": "uniform_budget_random_copy_20_seed32",
+      "attempts": 142,
+      "ack_rtt_ms": 743.16,
+      "hardware_log_sha256": "5939d22ceb3141a6968b3b79f85c71d3d219ccaf7ba218682a75880ad1cfd441"
+    },
+    {
+      "regime": "e220_random_20",
+      "id": "uniform_budget_random_copy_20_seed33",
+      "attempts": 143,
+      "ack_rtt_ms": 743.146,
+      "hardware_log_sha256": "fb32c60aa2bd004b1d30300cbb0ae427029cc65b38d0113fc812fef20ab05b68"
+    },
+    {
+      "regime": "e220_random_20",
+      "id": "uniform_budget_random_copy_20_seed34",
+      "attempts": 144,
+      "ack_rtt_ms": 743.204,
+      "hardware_log_sha256": "46ebadcb6c5f7c27a16a180bb20ee5a1e8c351a224c2cc23e1b45a6541434abd"
+    },
+    {
+      "regime": "e220_random_20",
+      "id": "uniform_budget_random_copy_20_seed35",
+      "attempts": 148,
+      "ack_rtt_ms": 743.174,
+      "hardware_log_sha256": "6583dc3674e344bdd1329474b80544010033a6093f0a40515e8654104e722d94"
+    },
+    {
+      "regime": "e220_random_20",
+      "id": "uniform_budget_random_copy_20_seed36",
+      "attempts": 134,
+      "ack_rtt_ms": 743.138,
+      "hardware_log_sha256": "a4e4425cc14364c69a7f34d567eb1ee8f4df39b5ecad1eb7304b0c2beba0eb5a"
+    },
+    {
+      "regime": "e220_random_30",
+      "id": "uniform_budget_random_copy_30_seed31",
+      "attempts": 147,
+      "ack_rtt_ms": 743.13,
+      "hardware_log_sha256": "1ec53e8d58d00dbaf3cfed3d245fb9b91093c85b3c930f7613495acdc3a16778"
+    },
+    {
+      "regime": "e220_random_30",
+      "id": "uniform_budget_random_copy_30_seed32",
+      "attempts": 140,
+      "ack_rtt_ms": 743.122,
+      "hardware_log_sha256": "1911b4c8ad35a8d263c1bb14fb566dafdacbf94b70af2f690a653548a6dc3ee1"
+    },
+    {
+      "regime": "e220_random_30",
+      "id": "uniform_budget_random_copy_30_seed33",
+      "attempts": 145,
+      "ack_rtt_ms": 743.121,
+      "hardware_log_sha256": "7c183389c3dbedfc414e598e18445f136a2df10950810fa55be15a3abce20c88"
+    },
+    {
+      "regime": "e220_random_30",
+      "id": "uniform_budget_random_copy_30_seed34",
+      "attempts": 147,
+      "ack_rtt_ms": 743.175,
+      "hardware_log_sha256": "e9dd383d1e85c5d05324ee584f9d4b9a12ec56cd8d17291f60b15e44b19f15fa"
+    },
+    {
+      "regime": "e220_random_30",
+      "id": "uniform_budget_random_copy_30_seed35",
+      "attempts": 148,
+      "ack_rtt_ms": 743.166,
+      "hardware_log_sha256": "b2910853f918c1528c1513552938c77057ad0207783fafeee21a3b9fb9655dd4"
+    },
+    {
+      "regime": "e220_random_30",
+      "id": "uniform_budget_random_copy_30_seed36",
+      "attempts": 143,
+      "ack_rtt_ms": 743.147,
+      "hardware_log_sha256": "1b1c1aea2406268183e30c7e6afc0e62ba02cd23a689ec2ea27c31376a98af79"
+    }
+  ],
+  "source_sha256": {
+    "scripts/run_v2_benchmark.py": "a6df2905eda680fc8de97489f65995dcbac4f251252b21333a9707ac1a91e16f",
+    "src/tais/witness/replay.py": "b3533f653983b2b85411521e2be0980e86eacadb8b5db9d3180348e85a0e09a3",
+    "src/tais/witness/baselines.py": "7be475ee7fd9fb2ceeccd7070a68a2941b0dd28996134f0a9b2a1cc7cb23efc0",
+    "src/tais/witness/core.py": "ac9b03afeaca0c1e2b5fc90ace4d1870fc5ffc4038380afa9926566a2544be24",
+    "src/tais/witness/c11/witness.c": "c8789468840c8916c9c2eeb521154d93539f8151f4c527006a15bc399dea9e70",
+    "src/tais/witness/c11/witness.h": "62ff2fc934bb911f5e2e782612281914e2b4a7cf17f5c3b6d4e51a5e222667de",
+    "scripts/run_v2_prefix_feasibility.py": "f4c0cf83b5e4b888e574230f1a755117d55bd6a8cf8aa49a53003eecb702b644",
+    "configs/e220_hardware_traces.json": "efa55670e6ee6b7ade6de29c25117ddd90db7a4ede93c75051660a9c21f5227d",
+    "data/raw/intel_berkeley/mote_locs.txt": "3865c0263110c24c40e3377690cecaa552e0575cf56cdb9f5f8bd17130b6bf04"
+  }
+}

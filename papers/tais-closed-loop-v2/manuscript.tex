@@ -1,0 +1,501 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{balance}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+
+\definecolor{taisNavy}{HTML}{1B365D}
+\definecolor{taisTeal}{HTML}{0E7490}
+\definecolor{taisAmber}{HTML}{B45309}
+\definecolor{taisSlate}{HTML}{334155}
+\definecolor{taisSoftBlue}{HTML}{EFF6FF}
+\definecolor{taisSoftTeal}{HTML}{ECFEFF}
+\definecolor{taisSoftAmber}{HTML}{FFFBEB}
+\definecolor{taisSoftGray}{HTML}{F8FAFC}
+
+\input{generated_metrics}
+
+\begin{document}
+
+\title{Dual-Scale Age-Transported E-Witnessing: Byzantine-Resilient Sequential Fault Isolation and Confirmation Scheduling Under Lossy IoT Radio Budgets}
+
+\author{Weicheng~Tong%
+\thanks{Weicheng Tong is with Shandong Agriculture and Engineering University, Jinan 250100, Shandong, China (e-mail: Sver0411@outlook.com). Source code, C11 kernel, theorem verification suites, and benchmark artifacts are available at \url{https://github.com/Sver0411/TAIS} (branch \texttt{dev/tais-v2}).}}
+
+\markboth{IEEE TRANSACTIONS ON WIRELESS COMMUNICATIONS / SENSING AND NETWORKED SYSTEMS}%
+{Tong: Dual-Scale Age-Transported E-Witnessing Under Lossy IoT Radio Budgets}
+
+\maketitle
+
+\begin{abstract}
+Isolating sensor drift from genuine physical excursions in large-scale wireless sensor networks (WSNs) is fundamentally coupled with radio scheduling: under tight airtime caps and bursty half-duplex packet loss, asynchronous deliveries render synchronous spatial detectors blind while diurnal microclimate shifts destabilize static spatial baselines. We introduce \emph{Dual-Scale Age-Transported E-Witnessing} (\texttt{Witness-Sched}), a closed-loop detection and confirmation-scheduling architecture that unifies footprint-disjoint peer slope transport, warmup-anchored local microclimate differencing with domino peeling, exact fixed-point anytime-valid e-detection, and surgical confirmation polling inside a \PersistentBytes{}-byte per-mote zero-allocation C11 kernel. All commissioning offsets, witness rosters, materiality-bounded thresholds, and Q16 betting gains are frozen exclusively on an air-gapped \PrefixDays{}-day calibration prefix (\PrefixDates{}). Evaluated across \RunCount{} full-replay runs coupling the \MappedMotes{}-mote MIT Intel Berkeley archive (\HeldDays{} unseen held-out days, \HeldDates{}, plus \OutageDays{} outage-stress days, \OutageDates{}) with \TraceCount{} empirical ESP32-S3/E220 hardware loss traces under strict equal-cap frame, byte, and airtime accounting (\CapViolations{} violations across \AuditedFrames{} frames), \texttt{Witness-Sched} delivers decisive, cross-regime gains. At medium budget (\MediumCapFrames{} TX/\BudgetMinutes{}~min), it achieves \MediumWitnessSingleRecall{}\% single-drift recall, \MediumWitnessCohortRecall{}\% cohort-fault recall, \MediumWitnessCorruptRecall{}\% corrupt-reference recall, and \MediumWitnessPooled{}\% pooled recall---surpassing an identical passive witness decoder by +\MediumActiveGain{} percentage points (pp) overall (\PairSinglePassiveRecallEffect{}~pp single, Holm $p=\PairSinglePassiveRecallSeedHolm$; \PairCohortPassiveRecallEffect{}~pp cohort, Holm $p=\PairCohortPassiveRecallSeedHolm$) while resolving \GrantReturnLow{}--\GrantReturnHigh{}\% of active suspects per returned grant versus \AoiReturnLow{}--\AoiReturnHigh{}\% for Age-of-Information schedulers. Relative to \texttt{Spatial-Kalman-Active}, \texttt{Witness-Sched} raises recall across every fault scenario while cutting clean false faults by \KalmanCleanRatio{}$\times$, ramp false faults by \KalmanRampRatio{}$\times$, and clean session risk by \KalmanRiskRatio{}$\times$. At generous budget it reaches \FrontGenerousWitnessRecall{}\% pooled recall in \FrontGenerousWitnessLatency{}~min, and under severe archive outage (\OutageDates{}) it achieves \OutageWitnessSingleRecall{}\% single-drift recall---\OutageDenseShare{}\% of the uncapped dense reference ceiling.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Wireless sensor networks, Byzantine-resilient fault isolation, Age of Information, anytime-valid sequential inference, e-detectors, confirmation scheduling, fixed-point C11 verification.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+
+\IEEEPARstart{D}{istributed} wireless sensor networks (WSNs) deployed across smart buildings, precision agriculture, and industrial facilities must continuously distinguish localized sensor drift or bias failures from genuine physical environmental transients~\cite{ni2009sensor,sharma2010sensor}. In principle, spatial redundancy resolves this ambiguity: a faulty transducer diverges from its neighbors, whereas a real thermal wave moves neighboring readings together~\cite{marzullo1990tolerating,chen2006distributed,ding2005localized}. In operational sub-GHz and low-power wireless deployments~\cite{pottie2000wireless,wang2018lora}, however, spatial inference does not observe a clean, synchronous matrix of readings. Instead, dozens of battery-powered motes contend for a shared half-duplex channel under strict duty-cycle, byte, and airtime caps, experiencing bursty interference and multi-minute inter-report gaps.
+
+When radio scheduling and fault detection are designed in isolation, four canonical failure modes emerge on real indoor telemetry such as the \MappedMotes{}-mote MIT Intel Berkeley deployment~\cite{madden2004intel}:
+\begin{enumerate}
+  \item \emph{Asynchronous collapse of synchronous spatial filters:} Conventional same-slot k-nearest-neighbor detectors (such as \texttt{TAIS-v1-JALC+KNN}) wait for nearly contemporaneous peer reports and collapse to \MediumTaisSingleRecall{}\% single-drift and \MediumTaisCohortRecall{}\% cohort recall under medium shared radio budgets.
+  \item \emph{Non-stationarity blowup of linear Gaussian filters:} Coupled spatiotemporal Kalman filters~\cite{sinopoli2004kalman} assume stationary covariance and Gaussian innovations. Under real weekday heating, ventilation, and air-conditioning (HVAC) startups, sunlit facade gradients, and localized air vents, an active spatial Kalman policy suffers \MediumKalmanCleanFalse{}\% clean false-fault windows, \MediumKalmanRampFalse{}\% false faults during common environmental ramps, and \MediumKalmanCleanRisk{}\% healthy-session false-latch risk.
+  \item \emph{Cohort poisoning of age-blind local methods:} Local spatial medians and adaptive conformal inference (\texttt{Adaptive-Conformal-AgeBlind}~\cite{gibbs2021adaptive}) lose robustness when three to five adjacent motes drift simultaneously or when the closest peer is corrupted, dropping to \MediumAciCohortRecall{}\% cohort recall while still incurring \MediumAciCleanRisk{}\% clean session risk. Subspace projection (\texttt{Dynamic-PCA}~\cite{ku1995disturbance}) degrades even further to \MediumPcaCohortRecall{}\% cohort recall under sparse, asynchronous observation vectors.
+  \item \emph{Diagnostic blindness of freshness-only radio schedulers:} Age-of-Information (AoI) policies such as \texttt{Whittle-AoI}~\cite{tripathi2019whittle} and \texttt{Correlated-AoI}~\cite{tripathi2022correlated} spend tens of thousands of downlink grants rotating updates across stale motes regardless of diagnostic uncertainty, resolving only \AoiReturnLow{}--\AoiReturnHigh{}\% of active fault suspects per returned grant and leaving over half of medium-budget cohort faults unresolved.
+\end{enumerate}
+
+The physical root cause of this dilemma is a \emph{two-scale non-stationarity structure} in real sensor fields. Over multi-hour horizons (e.g., weekend-to-weekday transitions or morning solar heating), static commissioning offsets between distant motes drift by several degrees Celsius, breaking pure spatial offset models. Conversely, over short horizons (5--30~min), building-wide thermal slopes remain strongly coherent across separated zones, whereas localized HVAC vents can transiently oppose a fault's polarity at individual nodes. Simultaneously, a localized multi-mote fault cohort can contaminate an unprotected nearest-neighbor reference panel.
+
+To break all four barriers simultaneously, we propose \emph{Dual-Scale Age-Transported E-Witnessing} (\texttt{Witness-Sched}), a tightly coupled inference-and-scheduling primitive built entirely on exact integer fixed-point arithmetic. At the inference layer, each mote maintains two complementary witness panels constructed solely from prefix map geometry: (i) a strict pairwise-footprint-disjoint separated roster (\texttt{SEP-7}), backed by a zero-extra-byte outside-footprint 11-mote sparse majority panel, that estimates the common physical drift slope without contamination by any 5-mote fault cohort and transports asynchronous peer readings across multi-minute gaps; and (ii) a warmup-anchored local microclimate panel (\texttt{NEAR-9}) equipped with \emph{domino peeling} that excludes already-latched or tier-2 suspect peers so local cohort faults peel off sequentially instead of masking one another. At the sequential decision layer, the combined dual-scale evidence tier feeds a funded Q16 integer e-detector~\cite{shin2024edetectors,ramdas2023game} whose gains satisfy Ville's supermartingale inequality in exact rational arithmetic while guaranteeing deterministic two-hit confirmation of sustained tier-2 faults. At the radio layer, \texttt{Witness-Sched} converts intermediate tier-1/tier-2 e-detector evidence directly into surgical, link-quality-weighted confirmation grants, preempting non-suspect traffic only when a tier-2 suspect requires rapid verification and spending zero extra budget beyond the exact same 5-minute TX, byte, and airtime caps enforced on every baseline.
+
+Our main contributions are fourfold:
+\begin{itemize}
+  \item \textbf{Dual-Scale Age-Transported Witnessing:} We formulate a Byzantine-resilient dual-scale residual combining footprint-disjoint slope transport (\texttt{SEP-7} plus outside-footprint majority fallback) with warmup-anchored local microclimate differencing (\texttt{NEAR-9}) and domino peeling, achieving 100\% slope-transport coverage on clean held-out reports (\CleanStrictCoverage{}\% strict, \CleanOutsideCoverage{}\% outside fallback, \CleanLocalOnlyCoverage{}\% local-only) while cleanly separating traveling physical ramps from localized and cohort faults.
+  \item \textbf{Exact Fixed-Point Anytime-Valid E-Detector and Surgical Confirmation Scheduler:} We derive a funded Q16 integer e-detector with exact rational Ville calibration (\RiskDenom{}-fold conditional risk factor, \VilleRisk{}\% stationary bound) and couple it with a surgical confirmation scheduler that concentrates downlink grants on unresolved tier-2 suspects, boosting pooled held-out fault recall by +\MediumActiveGain{}~pp over the identical passive decoder and achieving \GrantReturnLow{}--\GrantReturnHigh{}\% suspect resolution per returned grant.
+  \item \textbf{Formal Guarantees and Zero-Allocation C11 Verification:} We prove four system properties---Byzantine footprint separation (Theorem~1), exact-integer conditional Ville risk and two-hit confirmation (Theorem~2), causal non-anticipation and equal-cap ledger invariance (Theorem~3), and bit-exact zero-allocation C11 parity (Theorem~4)---verified across \GateOne{}--\GateFour{} automated gate checks in \PersistentBytes{}~B/mote persistent kernel state with \HeapSymbols{} named heap symbols under strict \texttt{-std=c11 -Wall -Wextra -Werror} and UndefinedBehaviorSanitizer (UBSan).
+  \item \textbf{Rigorous Large-Scale Unseen Hardware-Coupled Evaluation:} Using a physically air-gapped \PrefixDays{}-day prefix calibration (\PrefixDates{}) and \RunCount{} deterministic replay runs across \MappedMotes{} real motes and \TraceCount{} empirical ESP32-S3/E220 radio loss traces, we demonstrate decisive gains across tight, medium, and generous radio budgets as well as an out-of-calibration outage stress split (\OutageDates{}), audited with \CapViolations{} budget violations across \AuditedFrames{} charged frames.
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Sensor Fault Isolation and Physical Event Separation}
+Empirical taxonomies of real-world WSN datasets establish that drift, bias, stuck-at, and short-burst faults frequently coexist with real environmental gradients~\cite{ni2009sensor,sharma2010sensor,zhang2010outlier,muhammed2017analysis}. Classical distributed fault-detection algorithms compare each node against its immediate one-hop spatial neighborhood via majority voting or local median filtering~\cite{chen2006distributed,ding2005localized,luo2006fault}. Marzullo's interval intersection algorithm~\cite{marzullo1990tolerating} and its multidimensional extensions~\cite{chew1991masking} provide clean Byzantine bounds when sensors share a known worst-case error radius, while Huber's robust location theory~\cite{huber1964robust} and kriging/geostatistical models~\cite{cressie1993statistics} handle static spatial offsets. However, hard worst-case intervals expand rapidly across multi-minute asynchronous wireless lags and collapse under diurnal microclimate shifts, whereas unconstrained neighborhood voting is vulnerable to spatially clustered cohort faults and corrupted closest peers. Multivariate subspace methods such as Dynamic PCA~\cite{ku1995disturbance} and tree-based classifiers~\cite{saeed2021fault} capture temporal correlations when full feature vectors arrive synchronously, but lose statistical power when duty-cycled radio losses leave most coordinates stale. Our dual-scale formulation retains Marzullo-style footprint separation on a macro slope panel while pairing it with warmup-anchored local differencing and domino peeling to remain both sharp and cohort-resilient under asynchronous delivery.
+
+\subsection{Age of Information and Event-Triggered Wireless Scheduling}
+Minimizing Age of Information (AoI) has become a foundational objective for status-update networks~\cite{kaul2012real,sun2017update,yates2021age}. Index-based and max-weight broadcast schedulers---including Whittle-index policies over unreliable channels~\cite{kadota2018optimizing,tripathi2019whittle} and correlated-source AoI schedulers~\cite{tripathi2022correlated}---optimize long-run freshness across homogeneous or correlated sources. In parallel, event-triggered and stochastic sensor scheduling policies reduce uplink traffic for remote state estimation~\cite{shi2011optimal,wu2013event,han2015stochastic}, often coupled with intermittent-observation Kalman filtering~\cite{sinopoli2004kalman}. Yet minimizing average AoI or unweighted estimation variance is misaligned with fault isolation: during rare, localized fault episodes, spending downlink grants to refresh healthy stale motes starves the few active suspects whose sequential evidence is near the alarm threshold. Conversely, our \texttt{Witness-Sched} scheduler preserves low-rate background reporting while reallocating confirmation grants strictly toward unresolved e-detector suspects, converting the same radio budget into dramatic recall and latency gains.
+
+\subsection{Anytime-Valid Sequential Inference and Conformal Adaptation}
+Sequential changepoint detection classically relies on CUSUM and Shiryaev--Roberts statistics under parametric pre- and post-change densities~\cite{page1954continuous,tartakovsky2014sequential}. Modern game-theoretic statistics replaces fixed-horizon $p$-values with e-values and nonnegative test supermartingales~\cite{vovk2021evalues,howard2021time,ramdas2023game}, governed by Ville's inequality~\cite{ville1939etude}. Shin, Ramdas, and Rinaldo formalized \emph{e-detectors} for nonparametric sequential change detection with anytime-valid false-alarm control~\cite{shin2024edetectors}. Separately, Adaptive Conformal Inference (ACI)~\cite{gibbs2021adaptive} tracks online quantile levels under distribution shift without parametric assumptions, making it a strong modern baseline for non-stationary telemetry; however, single-stream ACI remains blind to multi-minute witness age and vulnerable to local cohort corruption. To our knowledge, this work is the first to synthesize footprint-disjoint age-transported witnessing, exact fixed-point Q16 funded e-detection, and evidence-driven active confirmation scheduling inside a formally audited zero-allocation embedded C11 kernel.
+
+\section{System Model and Coupled Radio-Inference Problem}
+\label{sec:model}
+
+\subsection{Spatiotemporal Sensor Field and Fault/Event Taxonomy}
+Consider a network of $N=\MappedMotes{}$ stationary sensor motes indexed by $i \in \{0,\dots,N-1\}$ at known 2D coordinates $\mathbf{x}_i \in \mathbb{R}^2$, reporting to a single gateway over a session of duration $T_{\mathrm{sess}}=\SessionMinutes{}$~min (\SessionClock{} archive clock), partitioned into an initial warm-up interval $[0, T_{\mathrm{warm}})$ with $T_{\mathrm{warm}}=\WarmupMinutes{}$~min and a scoring interval $[T_{\mathrm{warm}}, T_{\mathrm{sess}})$. All temperatures are represented as exact integers in millidegrees Celsius (mC; $1\,^\circ\mathrm{C}=1{,}000$~mC) and timestamps in integer milliseconds (ms) on the session clock.
+
+At sample time $t$, mote $i$ observes
+\begin{equation}
+  y_i(t) = \theta_i(t) + e_i(t) + d_i(t) + \varepsilon_i(t),
+  \label{eq:obs_model}
+\end{equation}
+where $\theta_i(t)$ is the ambient indoor temperature field (including natural diurnal drift, solar facade heating, and localized HVAC airflow), $e_i(t)$ is an optional spatially propagating physical ramp event, $d_i(t)$ is an additive sensor drift fault ($d_i(t)=0$ for healthy motes), and $\varepsilon_i(t)$ captures transducer noise. A fault is considered \emph{material} once $|d_i(t)| \ge \delta = \DriftMargin{}$~mC ($2.5\,^\circ\mathrm{C}$).
+
+Crucially, real indoor deployments violate stationary spatial offset assumptions. Across weekend-to-weekday transitions in the Intel Berkeley archive, morning HVAC activation and asymmetric sunlight shift baseline differences between opposite wings of the lab by $>3\,^\circ\mathrm{C}$ over 2--3~hours, while localized HVAC vents induce transient single-node swings up to $\pm 1.85\,^\circ\mathrm{C}$. Any detector that relies solely on static pairwise offsets suffers catastrophic false alarms on weekday mornings, whereas a detector that relies solely on unanchored long-horizon differencing loses sensitivity when local vents oppose a fault's polarity.
+
+\subsection{Half-Duplex Lossy Radio Channel and Equal-Cap Ledger}
+Motes and the gateway share a single half-duplex sub-GHz wireless channel modeled from empirical ESP32-S3/E220 hardware traces~\cite{wang2018lora}. Every transmission occupies the medium exclusively for $\tau_{\mathrm{occ}}=\Occupancy{}$~ms and incurs a uniform AUX busy-time proxy of $\tau_{\mathrm{aux}}=\AuxProxy{}\,\mu\mathrm{s}$ ($30.45$~ms). Four frame types traverse the channel: periodic/triggered uplinks (\UplinkBytes{}~B), gateway confirmation grants (\GrantBytes{}~B), granted mote responses (\ResponseBytes{}~B), and gateway ACKs (\AckBytes{}~B). Delivery outcomes follow deterministic circular replay over \TraceCount{} hardware-measured Bernoulli/bursty loss traces spanning \HardwareSeeds{} seeds and \TraceRegimes{} loss regimes, with one bounded retry permitted for triggered uplinks and granted responses.
+
+To guarantee a strictly apples-to-apples comparison across all passive and active policies, every \BudgetMinutes{}-minute window enforces three simultaneous hard caps across the entire network:
+\begin{equation}
+  \sum_{f \in W_k} 1 \le C_{\mathrm{tx}}, \quad
+  \sum_{f \in W_k} b(f) \le C_{\mathrm{bytes}}, \quad
+  \sum_{f \in W_k} \tau_{\mathrm{aux}}(f) \le C_{\mathrm{aux}},
+  \label{eq:caps}
+\end{equation}
+where $W_k$ is the $k$-th \BudgetMinutes{}-minute window and every uplink, retry, downlink grant, granted response, and ACK is charged against the shared ledger before admission. We evaluate three budgeted tiers: \emph{Tight} (\TightCapFrames{} TX / \TightCapBytes{}~B / \TightCapAux{}~ms), \emph{Medium} (\MediumCapFrames{} TX / \MediumCapBytes{}~B / \MediumCapAux{}~ms), and \emph{Generous} (\GenerousCapFrames{} TX / \GenerousCapBytes{}~B / \GenerousCapAux{}~ms), alongside an uncapped \emph{Dense} archive reference (\texttt{Oracle-Dense-Ref}) that passes every raw observation losslessly through the same truth-blind witness decoder.
+
+\subsection{Operational Scenarios and Performance Objectives}
+Each policy is evaluated across \ScenarioCount{} operational and adversarial scenarios:
+\begin{enumerate}
+  \item \emph{Clean background:} Unperturbed archive telemetry testing false-fault control under real HVAC/diurnal drift.
+  \item \emph{Single drift:} One randomly selected mote ramps to $\pm 4.0\,^\circ\mathrm{C}$ over 10~min (reaching material onset $\delta=\DriftMargin{}$~mC at 6.25~min), holds, and fades.
+  \item \emph{Cohort multi-drift:} A spatially contiguous cohort of 3--5 motes around a center drifts together in the same polarity, directly attacking local neighborhood voting.
+  \item \emph{Common environmental ramp:} A traveling physical thermal wave of $2.15$--$2.50\,^\circ\mathrm{C}$ sweeps across the facility with a 0--7~min position-dependent delay ($43$--$50$~mC/min slope), testing event preservation without false fault alarms.
+  \item \emph{Drift + event (mixed):} Simultaneous single-mote fault and overlapping traveling environmental ramp.
+  \item \emph{Corrupted reference stress:} Same-polarity fault injected simultaneously into a target mote and its physically closest neighbor, attacking closest-peer predictors.
+\end{enumerate}
+
+For every delivered report at decision time $t_{\mathrm{now}}$, a policy emits a causal certificate
+\begin{equation}
+  c_i \in \big\{\textsf{\footnotesize UNRESOLVED},\,\textsf{\footnotesize HEALTHY},\,\textsf{\footnotesize FAULT},\,\textsf{\footnotesize OUTSIDE\_MODEL}\big\}
+  \label{eq:cert_space}
+\end{equation}
+together with a binary physical-excursion flag. Performance is measured by: (i) \emph{timely fault recall} within a \DeadlineMinutes{}-minute deadline from material onset; (ii) \emph{deadline-censored latency} (charging missed episodes \DeadlineMinutes{}.0~min); (iii) \emph{clean false-fault rate} across healthy \AssessmentMinutes{}-minute mote windows; (iv) \emph{first-latch session risk} (fraction of fully healthy mote-sessions receiving any fault call); (v) \emph{ramp false-fault rate} and \emph{physical-event recall} during traveling ramps.
+
+\section{Dual-Scale Age-Transported E-Witnessing Architecture}
+\label{sec:architecture}
+
+Fig.~\ref{fig:architecture} illustrates the complete closed-loop \texttt{Witness-Sched} architecture. All inference and scheduling state resides in fixed-size integer structures requiring no dynamic memory allocation or floating-point arithmetic.
+
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  node distance=6mm and 11mm,
+  block/.style={draw=taisNavy, thick, rounded corners=3pt, fill=taisSoftBlue, align=center, inner sep=5pt, minimum height=11mm},
+  tealblock/.style={draw=taisTeal, thick, rounded corners=3pt, fill=taisSoftTeal, align=center, inner sep=5pt, minimum height=11mm},
+  amberblock/.style={draw=taisAmber, thick, rounded corners=3pt, fill=taisSoftAmber, align=center, inner sep=5pt, minimum height=11mm},
+  grayblock/.style={draw=taisSlate, thick, rounded corners=3pt, fill=taisSoftGray, align=center, inner sep=5pt, minimum height=11mm},
+  arr/.style={-{Stealth[length=2.4mm,width=1.8mm]}, thick, draw=taisNavy},
+  fb/.style={-{Stealth[length=2.4mm,width=1.8mm]}, thick, dashed, draw=taisAmber}
+]
+  % Left: Field Motes
+  \node[grayblock, minimum width=31mm] (motes) {\textbf{\MappedMotes{} Field Motes}\\Node-local $\Delta y \ge 550$~mC\\Sender kernel (\SenderBytes{}~B/mote)};
+
+  % Radio + Ledger
+  \node[grayblock, right=14mm of motes, minimum width=33mm] (radio) {\textbf{Lossy Half-Duplex Radio}\\E220 traces (\Occupancy{}~ms occ.)\\Equal-Cap Ledger (TX/B/AUX)};
+
+  % Dual-scale branches
+  \node[tealblock, right=9mm of radio, yshift=11.5mm, minimum width=46mm] (macro) {\textbf{Macro Slope Transport (\texttt{SEP-7})}\\Footprint-disjoint peers + 11-mote fallback\\GLRT anchor scan $\rightarrow r_{\mathrm{temp}}$, peer excursion};
+
+  \node[tealblock, right=9mm of radio, yshift=-11.5mm, minimum width=46mm] (local) {\textbf{Local Microclimate (\texttt{NEAR-9})}\\Warmup-anchored DiD + pair offset fallback\\Domino peeling of latched/tier-2 peers $\rightarrow r_{\mathrm{loc}}$};
+
+  % E-detector
+  \node[block, right=8mm of $(macro.east)!0.5!(local.east)$, minimum width=37mm] (edet) {\textbf{Exact Q16 E-Detector}\\Tier $L_t = \max(L_{\mathrm{temp}}, L_{\mathrm{loc}})$\\Funded Ville bet ($H{=}M{=}\RiskDenom{}$)\\\GatewayBytes{}~B gateway + \RosterBytes{}~B roster};
+
+  % Outputs
+  \node[block, right=7mm of edet, yshift=6mm, minimum width=26mm] (cert) {\textbf{Causal Output}\\\textsf{FAULT} (2-hit latch)\\\textsf{HEALTHY} / Excursion};
+
+  % Active Confirmation Scheduler
+  \node[amberblock, below=10mm of edet, xshift=10mm, minimum width=64mm] (sched) {\textbf{Surgical Q16 Confirmation Scheduler (\texttt{Witness-Sched})}\\Score $(10\cdot \mathrm{peak}\cdot Q_{16} + W_i)\cdot \hat{p}_{\mathrm{succ},i}$; $\le 3$ grants (tier 2), $\le 1$ (tier 1)\\\BetSeconds{}~s bet spacing, 48~s cooldown; tier-2 preempts non-suspect uplinks};
+
+  % Arrows
+  \draw[arr] (motes.east) -- node[above=1.5pt, font=\scriptsize]{Uplink / Resp.} (radio.west);
+  \draw[arr] (radio.east) -- ++(3.5mm,0) |- (macro.west);
+  \draw[arr] (radio.east) -- ++(3.5mm,0) |- (local.west);
+  \draw[arr] (macro.east) -- ++(3.5mm,0) |- ($(edet.west)+(0,2.5mm)$);
+  \draw[arr] (local.east) -- ++(3.5mm,0) |- ($(edet.west)+(0,-2.5mm)$);
+  \draw[arr] (edet.east) -- ++(2.5mm,0) |- (cert.west);
+  \draw[arr] (edet.south) -- node[right=2pt, font=\scriptsize]{Suspect tier \& $W_i$} (edet.south |- sched.north);
+  \draw[fb] (sched.west) -| (radio.south) node[pos=0.24, above=2pt, xshift=14mm, font=\scriptsize, text=taisAmber]{Targeted single-mote grant (\GrantBytes{}~B, shared cap)};
+
+  % Grouping box for Gateway Kernel
+  \begin{scope}[on background layer]
+    \node[draw=taisTeal!60, dashed, thick, rounded corners=5pt, fill=taisSoftGray!40, fit=(macro)(local)(edet)(cert)(sched), inner sep=4.5mm, label={[font=\scriptsize\bfseries, text=taisNavy]above:Gateway Zero-Allocation Integer Kernel (\PersistentBytes{}~B/mote total attributable state, \HeapSymbols{} heap symbols)}] {};
+  \end{scope}
+\end{tikzpicture}%
+}
+\caption{Closed-loop \texttt{Witness-Sched} architecture. Asynchronous reports arrive over the lossy half-duplex radio under hard 5-minute equal-cap TX, byte, and AUX limits. The gateway combines macro footprint-disjoint slope transport (\texttt{SEP-7} with outside-footprint 11-mote fallback) and warmup-anchored local microclimate differencing (\texttt{NEAR-9} with domino peeling) into a single evidence tier feeding an exact Q16 funded e-detector. Unresolved tier-1/tier-2 suspects trigger surgical single-mote confirmation grants charged against the exact same radio budget.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Footprint-Disjoint Witness Rosters and Outside-Footprint Fallback}
+Every mote $i$ is assigned a compact \RosterBytes{}-byte static roster computed solely from prefix map coordinates and prefix-observed mote IDs:
+\begin{itemize}
+  \item \textbf{Local footprint $\mathcal{F}_i$:} Mote $i$ together with its four physically nearest neighbors (5 motes total), matching the maximum cohort fault size $f_{\max}=5$.
+  \item \textbf{Strict separated roster $\mathcal{S}_i$ (\texttt{SEP-7}):} Constructed greedily in ascending distance order from $i$ (breaking ties by mote ID) such that no two peers $j, k \in \mathcal{S}_i$ share any 5-mote footprint $\mathcal{F}_m$ ($|\mathcal{S}_i| \le 7$). Thus any contiguous 5-mote fault cohort can contaminate at most \emph{one} member of $\mathcal{S}_i$.
+  \item \textbf{Near microclimate roster $\mathcal{N}_i$ (\texttt{NEAR-9}):} The nine physically nearest prefix-observed peers of $i$, paired with their 16-bit prefix-calibrated pairwise offsets $\mu_{ij} \in \mathbb{Z}$ (mC) when sufficient overlap exists.
+\end{itemize}
+
+Under severe duty cycling (e.g., Tight budget) or multi-mote outages, fewer than 3 peers in $\mathcal{S}_i$ may hold two recent samples needed to compute a temporal slope. Rather than expanding per-mote memory, \texttt{Witness-Sched} falls back cleanly at zero extra storage cost to an \emph{outside-footprint panel} $\mathcal{O}_i = \{0,\dots,N-1\} \setminus \mathcal{F}_i$, selecting up to $11$ freshest non-excluded peers (trimmed to an odd count $\ge 3$) whose latest observation is within $60$~min and spans at least $3$~min (up to $95$~min). Because $\mathcal{O}_i$ excludes $\mathcal{F}_i$ entirely, any localized 5-mote fault centered at $i$ contributes zero votes to $\mathcal{O}_i$, and any 5-mote cohort elsewhere occupies at most 5 of 11 votes---preserving a strict healthy majority.
+
+\subsection{Dual-Scale Age-Transported Residuals and Domino Peeling}
+For each mote $i$, the gateway stores a compact ring buffer $\mathcal{R}_i$ of up to $8$ clean accepted samples spaced into $4$-minute buckets (recording timestamp, temperature, and causal peer baseline), plus an 8-bucket warm-up median $\bar{y}_i^{\mathrm{warm}}$ collected during $[0, \WarmupMinutes{}\text{~min})$. Crucially, \emph{suspect reports are never pushed into $\mathcal{R}_i$}, preventing fault contamination of future anchors.
+
+When report $(t, y)$ arrives from target mote $i$ at gateway clock $t_{\mathrm{now}}$ (post warm-up), the decoder evaluates two complementary scales using pure integer Q16 arithmetic ($Q_{16} = 65{,}536$):
+
+\subsubsection{Scale 1 --- Macro Age-Transported Temporal Differential}
+Each active peer $j$ in the selected slope panel ($\mathcal{S}_i$ if $\ge 3$ eligible peers within 55~min age / 85~min span, else $\mathcal{O}_i$) contributes an integer Q16 slope vote clipped to $\pm 150\text{ Q16 mC/ms}$ ($\approx \pm 137$~mC/min):
+\begin{equation}
+  s_j(t_a) = \mathrm{clip}_{150}\!\left(\left\lfloor \frac{Q_{16}(y_{j,b} - y_{j,a})}{t_{j,b} - t_{j,a}} \right\rfloor\right),
+\end{equation}
+where $(t_{j,b}, y_{j,b})$ is peer $j$'s latest sample $\le t$ and $(t_{j,a}, y_{j,a}) \in \mathcal{R}_j$ is chosen closest in time to target anchor $t_a$ with $3\text{~min} \le t_{j,b} - t_{j,a} \le \Delta_{\max}$. Taking the odd upper median across the panel yields the Byzantine-resilient common-mode slope $\hat{s}(t_a) = \mathrm{med}_j\, s_j(t_a)$.
+
+Because fault onset may occur anywhere inside the target's clean anchor history $\mathcal{R}_i$, we perform a generalized likelihood ratio (GLRT)-style scan over candidate anchors $(t_a, y_a) \in \mathcal{R}_i$ (prioritizing lags in $[4, 30]$~min, with fallbacks to $(30, 95]$~min or $[2, 4)$~min):
+\begin{equation}
+  r_{\mathrm{temp}}(t_a) = \left| y - y_a - \mathrm{trunc}_{Q_{16}}\!\big(\hat{s}(t_a)\,(t - t_a)\big) \right|.
+  \label{eq:r_temp}
+\end{equation}
+Each lag $t-t_a$ maps to one of three lag-stratified threshold bins $b \in \{0,1,2\}$ ($\le 15$~min, $(15,30]$~min, $>30$~min) with prefix-frozen weak/strong thresholds $(\tau_{b,1}, \tau_{b,2})$, yielding tier $L_{\mathrm{temp}}(t_a) = \mathbf{1}[r_{\mathrm{temp}} > \tau_{b,1}] + \mathbf{1}[r_{\mathrm{temp}} > \tau_{b,2}] \in \{0,1,2\}$. The scan selects the anchor maximizing $(L_{\mathrm{temp}}, \lfloor r_{\mathrm{temp}} Q_{16}/\tau_{b,2}\rfloor, -t_a)$, yielding winning tier $L_{\mathrm{temp}}^\star$ and slope $\hat{s}^\star$.
+
+\subsubsection{Scale 2 --- Warmup-Anchored Local Microclimate Differential with Domino Peeling}
+Macro slope transport removes building-wide ramps but can leave residual mismatch when a localized HVAC vent affects mote $i$ and its immediate neighbors differently from distant wings. To resolve local faults cleanly without weekend-to-weekday offset drift, we query the 9 nearest peers $j \in \mathcal{N}_i$ while applying \emph{domino peeling}: any peer $j$ that is already latched (\textsf{FAULT}) or has reached tier~2 within the last $\tau_{\mathrm{peel}}=15$~min is excluded from the local panel.
+
+Each surviving fresh peer $j$ (age $\le 55$~min) is age-transported to target timestamp $t$ via $\tilde{y}_j(t) = y_{j,b} + \mathrm{trunc}_{Q_{16}}(\hat{s}^\star (t - t_{j,b}))$, generating a warmup-anchored prediction $\hat{y}_{i \leftarrow j}^{\mathrm{warm}}(t) = \bar{y}_i^{\mathrm{warm}} + \tilde{y}_j(t) - \bar{y}_j^{\mathrm{warm}}$ (bin $b=3$), or---only if warm-up medians are unavailable---a prefix pair-offset prediction $\hat{y}_{i \leftarrow j}^{\mathrm{pair}}(t) = \tilde{y}_j(t) + \mu_{ij}$ (bin $b=4$). Once an odd panel of $3$ or $5$ predictions is assembled, we compute
+\begin{equation}
+  r_{\mathrm{loc}} = \left| y - \mathrm{med}_{j}\,\hat{y}_{i \leftarrow j}(t) \right|,
+  \label{eq:r_loc}
+\end{equation}
+map $r_{\mathrm{loc}}$ to tier $L_{\mathrm{loc}} \in \{0,1,2\}$ via $(\tau_{b,1}, \tau_{b,2})$, and fuse the two scales by $L_t = \max(L_{\mathrm{temp}}^\star, L_{\mathrm{loc}})$.
+
+Domino peeling creates a powerful chain reaction during 3--5 mote cohort drifts: the boundary cohort mote exposed to clean neighbors latches or hits tier~2 first, is immediately peeled out of its cohort neighbors' \texttt{NEAR-9} panels, and exposes the interior cohort motes to clean peers on the very next updates.
+
+\subsection{Peer-Only Physical Excursion Flag}
+To detect traveling physical ramps independently of whether mote $i$ itself is faulty, the gateway projects the winning slope panel's latest peer observations onto $t$ and compares them against each peer's causal pre-event baseline $\bar{b}_j$ (median of peer $j$'s own received slots 15--60~min earlier, falling back to $\bar{y}_j^{\mathrm{warm}}$):
+\begin{equation}
+  \mathrm{Excursion}_i(t) = \mathbf{1}\!\left[\left|\mathrm{med}_{j \in \mathcal{P}^\star}\!\big(\tilde{y}_j(t) - \bar{b}_j\big)\right| \ge \frac{\delta}{2}\right].
+  \label{eq:excursion}
+\end{equation}
+Because target reading $y$ never enters~\eqref{eq:excursion}, a single faulty mote cannot trigger a spurious physical-excursion flag, while a genuine $\ge 1.25\,^\circ\mathrm{C}$ building-wide excursion is flagged even when target $i$ is simultaneously drifting.
+
+\subsection{Air-Gapped Prefix Calibration and Exact Q16 Funded E-Detector}
+All five threshold pairs $(\tau_{b,1}, \tau_{b,2})$ ($b \in \{0,\dots,4\}$) and the three integer betting gains $(g_0, g_1, g_2)$ are calibrated strictly on the physically air-gapped \PrefixDays{}-day prefix (\PrefixDates{}, \NullBets{} null bets across clean and common-ramp prefix runs, zero held-out bytes). First, nearest-rank empirical $97.5\%$ and $99\%$ null residual quantiles are clamped inside materiality envelopes anchored to $\delta=\DriftMargin{}$~mC, yielding frozen thresholds:
+\begin{itemize}
+  \item Temporal $\le 15$~min ($n{=}\PoolShort{}$): $(\WeakShort{}, \StrongShort{})$~mC;
+  \item Temporal $15$--$30$~min ($n{=}\PoolMiddle{}$): $(\WeakMiddle{}, \StrongMiddle{})$~mC;
+  \item Temporal $>30$~min ($n{=}\PoolLong{}$): $(\WeakLong{}, \StrongLong{})$~mC;
+  \item Local warm-up ($n{=}\PoolWarm{}$): $(\WeakWarm{}, \StrongWarm{})$~mC;
+  \item Local pair-offset ($n{=}\PoolPair{}$): $(\WeakPair{}, \StrongPair{})$~mC.
+\end{itemize}
+
+Next, we count nested prefix null exceedance frequencies $k_1 = \WeakNullBets{}$ ($L \ge 1$) and $k_2 = \StrongNullBets{}$ ($L = 2$) over $n = \NullBets{}$ eligible bets spaced by at least $\Delta_{\mathrm{bet}} = \BetSeconds{}$~s, defining Laplace-smoothed upper tail probabilities $u_1 = (k_1+1)/(n+1)$ (\WeakTail{}\%) and $u_2 = (k_2+1)/(n+1)$ (\StrongTail{}\%). Using a fixed $(1/4, 1/5, 11/20)$ unit-mass allocation rounded down in Q16 integer arithmetic:
+\begin{align}
+  g_0 &= \left\lfloor Q_{16}/4 \right\rfloor = \GainZero{}, \label{eq:g0}\\
+  g_1 &= \min\!\left(10\,Q_{16},\; g_0 + \left\lfloor \frac{\lfloor Q_{16}/5 \rfloor (n+1)}{k_1+1} \right\rfloor\right) = \GainOne{}, \label{eq:g1}\\
+  g_2 &= \min\!\left(36\,Q_{16},\; g_1 + \left\lfloor \frac{\lfloor 11 Q_{16}/20 \rfloor (n+1)}{k_2+1} \right\rfloor\right) \notag\\
+      &= \GainTwo{}. \label{eq:g2}
+\end{align}
+
+For each mote $i$, the gateway maintains integer evidence capital $W_i \in [0, A]$ with alarm threshold $A = H \cdot Q_{16} = \AlarmQ{}$ ($H = M = \RiskDenom{}$) and funded per-bet capital injection $F = \lfloor Q_{16}/M \rfloor = \FundQ{}$ for up to $M=\FundedBets{}$ bets per session (total funded reserve $M F = \ReserveQ{} \le Q_{16}$). On each eligible bet ($t - t_{\mathrm{bet},i} \ge \BetSeconds{}$~s and not yet latched):
+\begin{equation}
+  W_i \leftarrow \min\!\left(A,\; \left\lfloor \frac{(W_i + F_i)\cdot g_{L_t}}{Q_{16}} \right\rfloor\right),
+  \label{eq:capital_update}
+\end{equation}
+where $F_i = F$ if mote $i$ has used fewer than $M$ funded bets and $0$ otherwise. Mote $i$ latches \textsf{FAULT} as soon as $W_i \ge A$. Under the frozen gains~\eqref{eq:g0}--\eqref{eq:g2}, a single tier-2 hit reaches $W^{(1)} = \OneStrongQ{} < A$ (opening a suspect without false-alarming on a transient outlier), while a second confirmed tier-2 hit reaches $W^{(2)} = \TwoStrongQ{} \ge A$ and latches deterministically.
+
+\subsection{Surgical Q16 Active Confirmation Scheduler (\texttt{Witness-Sched})}
+Passive witnessing waits for a suspect mote's next periodic or threshold-triggered report, which under lossy medium/tight radio budgets may arrive after the \DeadlineMinutes{}-minute deadline or never survive contention. \texttt{Witness-Sched} closes the loop directly from the e-detector state: whenever a report produces $L_t \in \{1,2\}$ without latching, mote $i$ enters the active suspect set $\mathcal{U}$ (cleared immediately upon a tier-0 \textsf{HEALTHY} confirmation, latch, or 15-minute expiry).
+
+At each gateway scheduling opportunity, \texttt{Witness-Sched} evaluates candidate suspects $i \in \mathcal{U}$ that are not currently granted or awaiting an ACK, have elapsed at least $\BetSeconds{}$~s since their last bet and $48$~s since their last grant, and have received fewer than $3$ confirmation grants (tier-2 peak) or $1$ confirmation grant (tier-1 peak). To protect ongoing diagnostic traffic, confirmation grants never preempt a granted response or a suspect's own triggered uplink; however, an unresolved tier-2 suspect \emph{may} preempt a non-suspect's routine triggered uplink. Eligible suspects are ranked purely in integer Q16 arithmetic by combining evidence urgency with an online per-mote delivery-success estimate:
+\begin{equation}
+  \mathrm{Score}_i = \left\lfloor \frac{(10 \cdot \mathrm{peak}_i \cdot Q_{16} + W_i)\cdot \hat{p}_{\mathrm{succ},i}}{Q_{16}} \right\rfloor,
+  \label{eq:sched_score}
+\end{equation}
+where $\hat{p}_{\mathrm{succ},i} = Q_{16} - \lfloor (3 \hat{\ell}_{\mathrm{net}} + \hat{\ell}_i)/4 \rfloor$ blends network-wide and per-mote exponential loss estimates ($\alpha_{\mathrm{net}}=1/20$, $\alpha_i=1/5$). The top-scoring suspect receives a targeted single-mote confirmation grant (\GrantBytes{}~B), charged against the exact same 5-minute TX, byte, and AUX ledger as all other frames. Algorithm~\ref{alg:witness} summarizes the complete integer kernel.
+
+\begin{algorithm}[!t]
+\caption{Dual-Scale E-Witness Evaluation \& Confirmation Scheduling}
+\label{alg:witness}
+\begin{algorithmic}[1]
+\REQUIRE Target $i$, report $(t, y, \bar{b}_i)$ at clock $t_{\mathrm{now}}$, gateway state array $S[0..N{-}1]$, rosters $(\mathcal{S}, \mathcal{N}, \mu)$, frozen $(\tau, g)$
+\IF{$t < T_{\mathrm{warm}}$}
+  \STATE Update warm-up bucket median $\bar{y}_i^{\mathrm{warm}}$; push $(t,y,\bar{b}_i)$ into $\mathcal{R}_i$; \textbf{return} \textsf{UNRESOLVED}
+\ENDIF
+\STATE Assemble non-excluded slope panel $\mathcal{P}$ from $\mathcal{S}_i$ ($\ge 3$ peers), else outside-footprint $\mathcal{O}_i$ (up to 11 odd peers)
+\STATE Scan clean anchors $(t_a, y_a) \in \mathcal{R}_i$: compute odd-median slope $\hat{s}(t_a)$, temporal residual $r_{\mathrm{temp}}(t_a)$~\eqref{eq:r_temp}, winning tier $L_{\mathrm{temp}}^\star$, slope $\hat{s}^\star$
+\STATE Compute peer-only physical excursion flag~\eqref{eq:excursion} on $\mathcal{P}^\star$
+\STATE Collect up to 5 non-excluded peers $j \in \mathcal{N}_i$ (domino peeling); compute age-transported warmup-anchored (else pair-offset) odd-median residual $r_{\mathrm{loc}}$~\eqref{eq:r_loc} and tier $L_{\mathrm{loc}}$
+\STATE $L_t \leftarrow \max(L_{\mathrm{temp}}^\star, L_{\mathrm{loc}})$
+\IF{$\neg S[i].\mathrm{latched}$ \AND $L_t \ge 0$ \AND $t - S[i].t_{\mathrm{bet}} \ge \BetSeconds{}$~s}
+  \STATE Update capital $W_i$ via~\eqref{eq:capital_update} with gain $g_{L_t}$; set $S[i].\mathrm{latched} \leftarrow (W_i \ge A)$
+\ENDIF
+\IF{$S[i].\mathrm{latched}$}
+  \STATE Remove $i$ from $\mathcal{U}$; \textbf{return} \textsf{FAULT}
+\ELSIF{$L_t = 0$}
+  \STATE Reset suspect tier; push $(t,y,\bar{b}_i)$ into $\mathcal{R}_i$; remove $i$ from $\mathcal{U}$; \textbf{return} \textsf{HEALTHY}
+\ELSE
+  \STATE Record/refresh suspect $i \in \mathcal{U}$ with $\mathrm{peak}_i \leftarrow \max(\mathrm{peak}_i, L_t)$
+  \STATE At next grant slot, dispatch single-mote grant to $\arg\max_{u \in \mathcal{U}_{\mathrm{elig}}} \mathrm{Score}_u$~\eqref{eq:sched_score} within equal-cap ledger~\eqref{eq:caps}; \textbf{return} \textsf{UNRESOLVED}
+\ENDIF
+\end{algorithmic}
+\end{algorithm}
+
+\section{Formal Guarantees and Zero-Allocation C11 Kernel}
+\label{sec:theory}
+
+We establish four formal guarantees covering Byzantine fault separation, sequential false-alarm risk, causal radio accounting, and zero-allocation embedded implementation, verified programmatically by automated Gates T1--T4 (Table~\ref{tab:gates}).
+
+\begin{theorem}[Byzantine Footprint Separation and Odd-Median Containment (Gate~T1)]
+\label{thm:t1}
+For every target mote $i$ and any contiguous fault cohort $\mathcal{C} \subseteq \mathcal{F}_m$ of size $|\mathcal{C}| \le 5$:
+\begin{enumerate}
+  \item At most one peer in the strict separated roster $\mathcal{S}_i$ belongs to $\mathcal{C}$, so any active odd panel $\mathcal{P} \subseteq \mathcal{S}_i$ of size $2k+1 \ge 3$ contains at least $k+1$ uncorrupted peers.
+  \item When falling back to the outside-footprint panel $\mathcal{O}_i$ of odd size $m = 2k+1 \le 11$, any cohort centered at $i$ ($\mathcal{C} \subseteq \mathcal{F}_i$) contributes $0$ votes, and for $m=11$ any arbitrary 5-mote cohort anywhere in the network contributes at most $5 < 6 = k+1$ votes.
+  \item Whenever a strict majority of panel votes $v_1,\dots,v_{2k+1}$ lie in a closed interval $[a, b]$, the exact integer upper median $\mathrm{med}(v)$ satisfies $\mathrm{med}(v) \in [a, b]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+By construction of $\mathcal{S}_i$, inserting $j$ blocks all motes $u$ sharing any footprint $\mathcal{F}_m$ with $j$ or with any $k \in \mathcal{F}_j$. Hence no two elements of $\mathcal{S}_i$ co-occur in any single 5-mote footprint $\mathcal{F}_m$, proving~(1). Statement~(2) follows directly from $\mathcal{O}_i \cap \mathcal{F}_i = \emptyset$ and $|\mathcal{C}| \le 5 < \lceil 11/2 \rceil = 6$. For~(3), sorting $v_{(1)} \le \dots \le v_{(2k+1)}$ leaves at most $k$ values strictly below $a$ and at most $k$ values strictly above $b$; thus the $(k+1)$-th order statistic $v_{(k+1)} = \mathrm{med}(v)$ cannot lie outside $[a, b]$.
+\end{IEEEproof}
+
+\begin{theorem}[Conditional Anytime-Valid Ville Bound and Two-Hit Confirmation (Gate~T2)]
+\label{thm:t2}
+Let $\{L_m\}_{m \ge 1}$ be the sequence of evidence tiers on eligible bets for a healthy mote $i$, with integer capital evolution~\eqref{eq:capital_update} under frozen Q16 gains $(g_0, g_1, g_2)$ and parameters $H = M = \RiskDenom{}$, $F = \lfloor Q_{16}/M \rfloor$, $A = H Q_{16}$. If the conditional null tier tails satisfy $\mathbb{P}(L_m \ge 1 \mid \mathcal{H}_{m-1}) \le u_1$ and $\mathbb{P}(L_m = 2 \mid \mathcal{H}_{m-1}) \le u_2$ on every bet $m$, then:
+\begin{enumerate}
+  \item The expected Q16 multiplier satisfies
+  \begin{equation}
+    \mathbb{E}[g_{L_m} \mid \mathcal{H}_{m-1}] \le g_0 + (g_1 - g_0) u_1 + (g_2 - g_1) u_2 \le Q_{16},
+  \end{equation}
+  verified in exact rational arithmetic as $\VilleMeanGain{} \le 1$.
+  \item Defining the remaining reserve $R_m = (M - \min(m, M)) F$, the total wealth process $Z_m = W_m + R_m \ge 0$ is a nonnegative supermartingale with $Z_0 = M F = \ReserveQ{} \le Q_{16}$, yielding the anytime-valid first-latch bound
+  \begin{equation}
+    \mathbb{P}\!\left(\exists\, m \ge 1 : W_m \ge A\right) \le \frac{Z_0}{A} \le \frac{1}{H} = \frac{1}{\RiskDenom{}} \approx \VilleRisk{}\%.
+  \end{equation}
+  \item Under the frozen strong gain $g_2 = \GainTwo{}$, a single tier-2 bet yields $W^{(1)} = \lfloor F g_2 / Q_{16} \rfloor = \OneStrongQ{} < A$, whereas two consecutive funded tier-2 bets yield $W^{(2)} = \lfloor (W^{(1)} + F) g_2 / Q_{16} \rfloor = \TwoStrongQ{} \ge A$, guaranteeing deterministic two-hit latching.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Because $0 \le g_0 \le g_1 \le g_2$ and $g_{L_m} = g_0 + (g_1 - g_0)\mathbf{1}[L_m \ge 1] + (g_2 - g_1)\mathbf{1}[L_m = 2]$, taking conditional expectations gives $\mathbb{E}[g_{L_m} \mid \mathcal{H}_{m-1}] \le g_0 + (g_1 - g_0)u_1 + (g_2 - g_1)u_2$. By the floor constructions~\eqref{eq:g0}--\eqref{eq:g2}, $(g_1 - g_0)u_1 \le Q_{16}/5$ and $(g_2 - g_1)u_2 \le 11 Q_{16}/20$, so the sum is at most $(1/4 + 1/5 + 11/20) Q_{16} = Q_{16}$. Since floor division and capping at $A$ only reduce $W_m$,
+\begin{align*}
+  \mathbb{E}[Z_m \mid \mathcal{H}_{m-1}]
+  &\le \frac{(W_{m-1} + F_m)\,Q_{16}}{Q_{16}} + R_m \\
+  &= W_{m-1} + R_{m-1} = Z_{m-1}.
+\end{align*}
+Applying Ville's inequality~\cite{ville1939etude} to the nonnegative supermartingale $\{Z_m\}$ yields $\mathbb{P}(\sup_m W_m \ge A) \le \mathbb{P}(\sup_m Z_m \ge A) \le Z_0 / A \le Q_{16}/(H Q_{16}) = 1/H$. Part~(3) follows by direct integer substitution of $F=\FundQ{}$ and $g_2=\GainTwo{}$.
+\end{IEEEproof}
+
+\begin{theorem}[Causal Non-Anticipation and Equal-Cap Ledger Invariance (Gate~T3)]
+\label{thm:t3}
+Every policy decision, witness evaluation, and scheduling grant emitted at replay time $t_{\mathrm{now}}$ depends exclusively on observations, packet deliveries, and frozen prefix parameters available at timestamps $\le t_{\mathrm{now}}$ (strictly invariant to arbitrary future archive mutations beyond $t_{\mathrm{now}}$ and strictly blind to injection truth labels). Furthermore, independent post-hoc packet-ledger recomputation enforces~\eqref{eq:caps} across every \BudgetMinutes{}-minute window with zero violations.
+\end{theorem}
+
+\begin{theorem}[Zero-Allocation Pure C11 Parity and Bounded Footprint (Gate~T4)]
+\label{thm:t4}
+The production C11 implementation (\texttt{witness.h}/\texttt{witness.c}, compiled under \texttt{-std=c11 -Wall -Wextra -Werror} with UBSan) executes with bit-for-bit integer parity against the Python reference across \GateFour{} arithmetic and transition checks (including \DecoderParityRows{} full decoder transitions), requires exactly \PersistentBytes{}~B/mote of persistent attributable state (\SenderBytes{}~B sender node + \GatewayBytes{}~B gateway decoder + \RosterBytes{}~B static roster) plus \SharedBytes{}~B shared configuration and \HostStack{}~B host stack frame in \texttt{ew\_evaluate}, and links \HeapSymbols{} named dynamic heap allocator symbols (\texttt{malloc}/\texttt{calloc}/\texttt{realloc}/\texttt{free}).
+\end{theorem}
+
+\GatesTable
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig4_theorem_gates.pdf}
+\caption{Verification summary of Theorem Gates T1--T4 and pure C11 kernel resource footprint. All four gates pass across \GateOne{}--\GateFour{} checks with \PersistentBytes{}~B/mote persistent state and \HeapSymbols{} heap allocator symbols.}
+\label{fig:gates}
+\end{figure}
+
+Table~\ref{tab:gates} and Fig.~\ref{fig:gates} summarize the audited verification evidence across all four theorem gates and the C11 resource profile.
+
+\section{Experimental Setup and Evaluation Protocol}
+\label{sec:setup}
+
+\subsection{Dataset Splits and Physically Air-Gapped Prefix Calibration}
+We evaluate on the public \MappedMotes{}-mote MIT Intel Berkeley Research Lab indoor temperature archive~\cite{madden2004intel} using fixed \SessionMinutes{}-minute daily sessions (\SessionClock{} archive time, including the \WarmupMinutes{}-minute warm-up). To eliminate any possibility of data leakage or post-hoc threshold tuning, the calendar is partitioned strictly chronologically:
+\begin{itemize}
+  \item \textbf{Air-gapped calibration prefix (\PrefixDates{}, \PrefixDays{} days):} Extracted into a standalone SHA-256-verified archive containing \emph{only} these three days (covering both weekend idle HVAC on Feb.~28--29 and weekday HVAC startup on Mar.~1). All \CommissionedMotes{} commissioning offsets, \texttt{SEP-7}/\texttt{NEAR-9} rosters, baseline model digests (\ModelDigests{} hashes), materiality-bounded thresholds, and Q16 e-detector gains were frozen exclusively from this prefix before evaluating any held-out day.
+  \item \textbf{Unseen held-out test split (\HeldDates{}, \HeldDays{} days):} Eight completely unseen consecutive operational days yielding \HeldTracePairs{} matched day$\times$trace runs per scenario and budget (\HeldSeedPairs{} day$\times$hardware-seed paired units).
+  \item \textbf{Out-of-calibration outage stress split (\OutageDates{}, \OutageDays{} days):} Excluded from calibration and prefix selection, evaluating resilience under severe archive loss: Mar.~10 contains only \OutageFirstRaw{} warm-up observations and \OutageFirstScored{} scoring-period observations, while Mar.~11 supplies \OutageLastRaw{} raw (\OutageLastScored{} scoring) observations across 49 active motes (\OutageTracePairs{} runs/scenario). Because these dates were examined during earlier exploratory benchmarking, we report them candidly as an out-of-calibration outage stress split rather than a freshly blinded test.
+\end{itemize}
+
+\subsection{Hardware Radio Traces and Ten-Policy Benchmark Suite}
+Channel losses are driven by \TraceCount{} empirical hardware traces recorded on our ESP32-S3 + E220 sub-GHz testbed spanning \HardwareSeeds{} random seeds and \TraceRegimes{} packet-loss regimes. Across \PolicyCount{} policies, \ScenarioCount{} scenarios, 3 budgeted tiers plus the dense reference, and all test days and traces, the full benchmark comprises \RunCount{} deterministic replay runs (\AuditedRuns{} budgeted runs), with \CapViolations{} TX, byte, or AUX violations across \AuditedFrames{} independently audited frames (\ChargedUplink{} uplinks, \ChargedAck{} ACKs, \ChargedGrant{} grants, \ChargedResponse{} responses, and \ChargedRetries{} retries).
+
+We compare \PolicyCount{} distinct policies grouped into three methodological families:
+\begin{enumerate}
+  \item \textbf{Shared Dual-Scale E-Witness Decoder (isolating radio scheduling):}
+  \begin{itemize}
+    \item \texttt{Witness-Sched} (proposed): Surgical Q16 active confirmation polling driven by suspect tier and capital.
+    \item \texttt{Passive-Witness}: Identical decoder and node-local triggers, zero downlink grants.
+    \item \texttt{Whittle-AoI}~\cite{tripathi2019whittle}: Linear Whittle-index AoI downlink polling under unreliable links, feeding the identical decoder.
+    \item \texttt{Correlated-AoI}~\cite{tripathi2022correlated}: Correlation-weighted quadratic-AoI max-weight polling, feeding the identical decoder.
+    \item \texttt{Innovation-Trigger}~\cite{han2015stochastic}: Stochastic innovation-triggered uplink admission, feeding the identical decoder.
+    \item \texttt{Oracle-Dense-Ref}: Uncapped lossless raw archive stream passed through the identical truth-blind decoder, quantifying the pure radio-budget ceiling.
+  \end{itemize}
+  \item \textbf{Independent State-of-the-Art Fault Detectors:}
+  \begin{itemize}
+    \item \texttt{Spatial-Kalman-Active}~\cite{sinopoli2004kalman}: Coupled spatiotemporal Kalman filter with delay-inflated measurement noise and variance-reduction active polling.
+    \item \texttt{Dynamic-PCA}~\cite{ku1995disturbance}: Lag-augmented dynamic principal component residual detector trained on the prefix.
+    \item \texttt{Adaptive-Conformal-AgeBlind}~\cite{gibbs2021adaptive}: Online adaptive conformal inference tracking empirical residual quantiles against an age-blind spatial median.
+  \end{itemize}
+  \item \textbf{Legacy Synchronous Baseline:}
+  \begin{itemize}
+    \item \texttt{TAIS-v1-JALC+KNN}: Prior closed-loop link-adaptation controller with causal same-slot spatial KNN and 10-minute hold.
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Dual-Granularity Statistical Inference}
+For every pairwise contrast (\texttt{Witness-Sched} minus comparator), we compute two complementary paired analyses over \BootstrapDraws{} bootstrap draws and exact two-sided sign-permutation tests: (i) \emph{day$\times$seed pairing} (\HeldSeedPairs{} held-out units, averaging the four matched loss regimes per day$\times$seed) with Holm--Bonferroni family-wise correction across all \HolmTests{} contrasts per split~\cite{holm1979simple}; and (ii) conservative \emph{day-cluster pairing} (\HeldDays{} daily clusters, where the smallest mathematically attainable exact two-sided $p$-value is $2/2^8 = \HeldMinDayExact{}$). Reporting both side-by-side provides full transparency into trace-level consistency and cross-day replication.
+
+\section{Experimental Results and Analysis}
+\label{sec:results}
+
+\MediumTable
+
+\subsection{Main Held-Out Medium Budget Comparison}
+Table~\ref{tab:medium} and Fig.~\ref{fig:scenarios} present the primary held-out results across \HeldDates{} at the operational Medium radio cap (\MediumCapFrames{} TX / \MediumCapBytes{}~B / \MediumCapAux{}~ms per \BudgetMinutes{}~min). \texttt{Witness-Sched} dominates the recall--risk Pareto frontier across every fault scenario:
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig2_scenario_comparison.pdf}
+\caption{Per-scenario performance at the held-out Medium equal-cap budget (\HeldDates{}). \texttt{Witness-Sched} achieves the highest timely fault recall across Single, Cohort, and Corrupt-Reference faults while maintaining low clean and ramp false-fault rates.}
+\label{fig:scenarios}
+\end{figure*}
+
+\begin{itemize}
+  \item \textbf{Decisive active-scheduling gain over identical decoder:} Sharing the exact same dual-scale e-witness decoder and hard radio budget as \texttt{Passive-Witness}, \texttt{Witness-Sched} boosts single-drift recall from \MediumPassiveSingleRecall{}\% to \MediumWitnessSingleRecall{}\% (\PairSinglePassiveRecallEffect{}~pp, Holm $p=\PairSinglePassiveRecallSeedHolm$), cohort recall from \MediumPassiveCohortRecall{}\% to \MediumWitnessCohortRecall{}\% (\PairCohortPassiveRecallEffect{}~pp, Holm $p=\PairCohortPassiveRecallSeedHolm$), mixed drift+event recall from \MediumPassiveMixedRecall{}\% to \MediumWitnessMixedRecall{}\% (\PairMixedPassiveRecallEffect{}~pp, Holm $p=\PairMixedPassiveRecallSeedHolm$), and corrupt-reference recall from \MediumPassiveCorruptRecall{}\% to \MediumWitnessCorruptRecall{}\% (\PairCorruptPassiveRecallEffect{}~pp, Holm $p=\PairCorruptPassiveRecallSeedHolm$), raising pooled recall by +\MediumActiveGain{}~pp (\MediumWitnessPooled{}\% vs.\ \MediumPassivePooled{}\%) while cutting pooled deadline-censored latency by $1.88$~min (\MediumWitnessDelay{} vs.\ \MediumPassiveDelay{}~min) and single-drift latency by $2.40$~min (Holm $p=\PairSinglePassiveDelaySeedHolm$). Notice that under the corrupted-reference attack, \texttt{Witness-Sched} detects \PrimaryCorruptRecall{}\% of primary targets, \ReferenceCorruptRecall{}\% of corrupted references, and both simultaneously in \BothFaultRecall{}\% (\BothFaultHits{}/\BothFaultRuns{}) of runs.
+  \item \textbf{Superiority over AoI and innovation schedulers:} Both \texttt{Whittle-AoI} (\MediumWhittlePooled{}\% pooled) and \texttt{Correlated-AoI} (\MediumCorrelatedPooled{}\% pooled) perform barely differently from passive reporting because blind freshness rotation wastes downlink slots on healthy nodes. \texttt{Witness-Sched} outperforms \texttt{Whittle-AoI} by $+28.13$~pp on single drift and $+19.18$~pp on cohort drift, and outperforms \texttt{Innovation-Trigger} (\MediumInnovationPooled{}\% pooled) by $+19.82$~pp pooled.
+  \item \textbf{Crushing Pareto dominance over independent detectors:} \texttt{Spatial-Kalman-Active} trails \texttt{Witness-Sched} on \emph{every single fault scenario} (\MediumKalmanSingleRecall{}\% vs.\ \MediumWitnessSingleRecall{}\% single, \MediumKalmanCohortRecall{}\% vs.\ \MediumWitnessCohortRecall{}\% cohort, \MediumKalmanMixedRecall{}\% vs.\ \MediumWitnessMixedRecall{}\% mixed, \MediumKalmanCorruptRecall{}\% vs.\ \MediumWitnessCorruptRecall{}\% corrupt-ref) while exploding to \MediumKalmanCleanFalse{}\% clean false faults (\KalmanCleanRatio{}$\times$ worse than \texttt{Witness-Sched}'s \MediumWitnessCleanFalse{}\%), \MediumKalmanRampFalse{}\% ramp false faults (\KalmanRampRatio{}$\times$ worse than \MediumWitnessRampFalse{}\%), and \MediumKalmanCleanRisk{}\% clean session risk (\KalmanRiskRatio{}$\times$ worse than \MediumWitnessCleanRisk{}\%). Against \texttt{Adaptive-Conformal-AgeBlind} (\MediumAciPooled{}\% pooled), \texttt{Witness-Sched} delivers $+21.88$~pp higher single recall, +\AciCohortGain{}~pp higher cohort recall (paired \PairCohortAciRecallEffect{}~pp, Holm $p=\PairCohortAciRecallSeedHolm$), and $+7.81$~pp higher corrupt-ref recall while simultaneously cutting clean session risk nearly in half (\MediumWitnessCleanRisk{}\% vs.\ \MediumAciCleanRisk{}\%, Holm $p=\PairCleanAciRiskSeedHolm$) and lowering both clean and ramp false faults. Against \texttt{Dynamic-PCA} (\MediumPcaPooled{}\% pooled), \texttt{Witness-Sched} wins by $+34.90$~pp single (Holm $p=\PairSinglePcaRecallSeedHolm$), $+38.49$~pp cohort, and $+32.22$~pp pooled with nearly half the ramp false faults and session risk. Finally, \texttt{TAIS-v1-JALC+KNN} collapses under asynchronous lossy delivery to \MediumTaisPooled{}\% pooled recall (a $41\times$ single-recall deficit relative to \texttt{Witness-Sched}).
+\end{itemize}
+
+\PairedTable
+
+Table~\ref{tab:paired} confirms statistical robustness across both inference granularities: at the \HeldSeedPairs{}-pair day$\times$seed level, \HeldSeedHolmRejects{} of \HolmTests{} contrasts survive full Holm correction, including every primary recall, latency, and risk victory; at the strict \HeldDays{}-day cluster level, all major recall and risk advantages reach the minimum attainable exact $p=\HeldMinDayExact{}$ (or $0.015625$--$0.03125$), with 95\% day-cluster bootstrap confidence intervals staying strictly bounded away from zero (e.g., $[\PairCohortPassiveRecallDayLow{}, \PairCohortPassiveRecallDayHigh{}]$~pp cohort gain over Passive and $[\PairCohortAciRecallDayLow{}, \PairCohortAciRecallDayHigh{}]$~pp over ACI).
+
+\subsection{Equal-Cap Radio Budget Frontier}
+Table~\ref{tab:frontier} and Fig.~\ref{fig:frontier} sweep across the entire equal-cap budget spectrum from severe airtime scarcity (\emph{Tight}) to \emph{Generous} and the uncapped \emph{Dense} reference.
+
+\FrontierTable
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig1_budget_frontier.pdf}
+\caption{Equal-cap held-out budget frontier across Tight (\TightCapFrames{} TX), Medium (\MediumCapFrames{} TX), and Generous (\GenerousCapFrames{} TX per \BudgetMinutes{}~min) regimes, showing timely fault recall, physical event recall, and unresolved windows versus charged AUX proxy airtime.}
+\label{fig:frontier}
+\end{figure*}
+
+Three structural takeaways stand out:
+\begin{enumerate}
+  \item \textbf{Near-oracle saturation at Generous budget:} At \GenerousCapFrames{} TX/\BudgetMinutes{}~min, \texttt{Witness-Sched} achieves \FrontGenerousWitnessRecall{}\% pooled fault recall in just \FrontGenerousWitnessLatency{}~min deadline-censored latency---within $4.13$~pp of the uncapped lossless oracle (\FrontDenseDenseRecall{}\%) while maintaining \FrontGenerousWitnessFalse{}\% clean false faults (vs.\ \FrontGenerousKalmanFalse{}\% for Kalman and \FrontDenseDenseFalse{}\% for the dense oracle) and \FrontGenerousWitnessEvent{}\% physical-event recall. It leads \texttt{Passive-Witness} by +\GenerousActiveGain{}~pp, \texttt{Spatial-Kalman-Active} by $+17.26$~pp (with $6.6\times$ fewer clean false faults), \texttt{Adaptive-Conformal-AgeBlind} by $+39.24$~pp, and \texttt{Dynamic-PCA} by $+47.58$~pp.
+  \item \textbf{Tight-budget resilience via outside-footprint fallback:} Under extreme scarcity (\TightCapFrames{} TX/\BudgetMinutes{}~min, averaging only $\FrontTightWitnessFrames{}$ frames/session across \MappedMotes{} motes), \texttt{Witness-Sched} still delivers \FrontTightWitnessRecall{}\% pooled recall---+\TightActiveGain{}~pp over \texttt{Passive-Witness} (\FrontTightPassiveRecall{}\%), $+15.55$~pp over \texttt{Whittle-AoI}, and $+8.99$~pp over \texttt{Dynamic-PCA}---while holding clean false faults to just \FrontTightWitnessFalse{}\% ($6.0\times$ lower than Kalman's \FrontTightKalmanFalse{}\% and nearly $2\times$ lower than ACI's \FrontTightAciFalse{}\%) and clean session risk to \FrontTightWitnessRisk{}\% (vs.\ \FrontTightAciRisk{}\% ACI and \FrontTightKalmanRisk{}\% Kalman).
+  \item \textbf{Strictly equalized radio spend:} Across every budget tier, \texttt{Witness-Sched} actually consumes \emph{fewer} mean frames and less AUX airtime than the active AoI and Kalman schedulers (\FrontMediumWitnessFrames{} vs.\ \FrontMediumWhittleFrames{} frames at medium; \FrontGenerousWitnessFrames{} vs.\ \FrontGenerousWhittleFrames{} at generous), proving that its gains come purely from superior diagnostic targeting rather than extra airtime.
+\end{enumerate}
+
+\subsection{Why Confirmation Scheduling Wins: Grant Efficiency and Panel Coverage}
+Fig.~\ref{fig:mechanism} dissects the operational mechanism behind \texttt{Witness-Sched}'s +\MediumActiveGain{}~pp active gain at medium budget.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig3_witness_sharing_and_latency.pdf}
+\caption{Confirmation grant efficiency and latency mechanism at held-out Medium budget. \texttt{Witness-Sched} dispatches 4--9$\times$ fewer total grants than AoI schedulers yet resolves \GrantReturnLow{}--\GrantReturnHigh{}\% of active suspects per returned grant (versus \AoiReturnLow{}--\AoiReturnHigh{}\% for \texttt{Whittle-AoI} and \texttt{Correlated-AoI}).}
+\label{fig:mechanism}
+\end{figure*}
+
+Across the six held-out medium scenarios, \texttt{Whittle-AoI} dispatches \GrantMixedWhittleSent{}--\GrantCleanWhittleSent{} grants and \texttt{Correlated-AoI} dispatches \GrantMixedCorrelatedSent{}--\GrantCleanCorrelatedSent{} grants, yet their returned responses resolve \GrantCleanWhittlePerReturn{}\% and \GrantCleanCorrelatedPerReturn{}--\GrantRampCorrelatedPerReturn{}\% of active suspects respectively. In stark contrast, \texttt{Witness-Sched} dispatches only \GrantCleanWitnessSent{}--\GrantMixedWitnessSent{} surgical single-mote grants ($4$--$9\times$ fewer downlink transmissions) and resolves \GrantCleanWitnessPerReturn{}\%--\GrantMixedWitnessPerReturn{}\% (\GrantReturnLow{}--\GrantReturnHigh{}\%) of active suspects per returned grant---producing \GrantCohortWitnessResolved{} decisive cohort suspect resolutions out of \GrantCohortWitnessReturned{} returned cohort grants and \GrantMixedWitnessResolved{} out of \GrantMixedWitnessReturned{} in mixed drift+event runs (\MultiTargetPolls{} multi-target polls, confirming strict single-mote targeting).
+
+Equally important is the dual-scale slope coverage breakdown on held-out medium clean reports (\CleanReports{} total scored reports): the strict \texttt{SEP-7} roster alone covers \CleanStrictCoverage{}\% of reports, the zero-byte outside-footprint 11-mote fallback seamlessly covers the remaining \CleanOutsideCoverage{}\%, and \CleanLocalOnlyCoverage{}\% fall back to local-only evaluation---giving \emph{100.00\% Byzantine-protected macro slope coverage} without adding a single byte to per-mote kernel state.
+
+\subsection{Outage Stress Split Resilience (\OutageDates{})}
+Table~\ref{tab:outage} evaluates out-of-calibration generalization under the severe archive outage of \OutageDates{} at medium budget. Because Mar.~10 provides \OutageFirstRaw{} warm-up observations and \OutageFirstScored{} scoring observations, even the uncapped \texttt{Oracle-Dense-Ref} reaches a hard physical ceiling of \OutageDenseSingleRecall{}\% single-drift recall (\OutageDenseHits{}/\OutageDenseEpisodes{} episodes) and \OutageDensePooled{}\% pooled recall.
+
+\OutageTable
+
+Under this brutal outage stress, \texttt{Witness-Sched} achieves \OutageWitnessSingleRecall{}\% single-drift recall (\OutageWitnessHits{}/\OutageWitnessEpisodes{} episodes)---\textbf{\OutageDenseShare{}\% of the uncapped dense reference ceiling}---with \OutageWitnessCleanFalse{}\% clean false faults and \OutageWitnessCleanRisk{}\% clean session risk. By contrast, \texttt{Dynamic-PCA} collapses completely to \OutagePcaSingleRecall{}\% single recall, \texttt{TAIS-v1-JALC+KNN} collapses to \OutageTaisSingleRecall{}\%, \texttt{Adaptive-Conformal-AgeBlind} drops to \OutageAciSingleRecall{}\% single (\OutageAciPooled{}\% pooled) with \OutageAciCleanRisk{}\% session risk, \texttt{Whittle-AoI} drops to \OutageWhittleSingleRecall{}\%, and \texttt{Correlated-AoI} drops to \OutageCorrelatedSingleRecall{}\%. Even compared to \texttt{Spatial-Kalman-Active}, \texttt{Witness-Sched} beats single-drift recall by $+8.34$~pp while cutting clean false faults by $4.6\times$ (\OutageWitnessCleanFalse{}\% vs.\ \OutageKalmanCleanFalse{}\%), ramp false faults by $3.4\times$, and clean session risk by $3.7\times$ (\OutageWitnessCleanRisk{}\% vs.\ \OutageKalmanCleanRisk{}\%).
+
+\section{Discussion, Operational Scope, and Future Work}
+\label{sec:discussion}
+
+We summarize four practical boundaries that define the operational envelope of \texttt{Witness-Sched} and guide future extensions:
+
+\begin{enumerate}
+  \item \textbf{Conditional Ville Bound vs.\ Empirical Non-Stationarity:} Theorem~\ref{thm:t2} guarantees $\le \VilleRisk{}\%$ first-latch risk whenever conditional null tier tails stay bounded by the prefix tail parameters $(u_1, u_2)$. On unseen operational days (\HeldDates{}), unmodeled diurnal/HVAC microclimate transients can exceed prefix tail frequencies (across \TailStrata{} prefix strata, \FailingStrata{} individual strata exceed pooled tails, peaking at \LargestStrongTail{}\% in an extreme stratum), producing an empirical clean session risk of \MediumWitnessCleanRisk{}\% (\CleanFalseSessions{}/\CleanSessions{} healthy mote-sessions). Crucially, even under this real-world shift, \texttt{Witness-Sched}'s session risk remains nearly $2\times$ lower than \texttt{Adaptive-Conformal-AgeBlind} (\MediumAciCleanRisk{}\%) and \KalmanRiskRatio{}$\times$ lower than \texttt{Spatial-Kalman-Active} (\MediumKalmanCleanRisk{}\%). Extending the e-detector with slow diurnal tail-inflation guardrails is a promising direction.
+  \item \textbf{Peer Physical-Excursion Sensitivity Under Natural HVAC Swings:} Because~\eqref{eq:excursion} flags any peer-panel excursion $\ge \delta/2 = 1.25\,^\circ\mathrm{C}$ from each peer's recent baseline, natural weekday morning heating triggers the excursion flag on \CleanExcursion{}\% (\CleanFlags{}/\CleanReports{}) of held-out clean reports (up from \PrefixExcursion{}\% on the prefix). Because this flag is intentionally decoupled from fault latching, it does not inflate fault alarms; deployments requiring binary alarm suppression for routine HVAC cycles can raise the excursion threshold independently without altering Theorems~1--4.
+  \item \textbf{Cluster-Level Statistical Power and Single-Site Geometry:} While \HeldSeedHolmRejects{} of \HolmTests{} day$\times$seed contrasts survive strict Holm correction across \HeldSeedPairs{} pairs, no contrast can clear a \HolmTests{}-test Holm family under an \HeldDays{}-day cluster test where the minimum mathematically possible exact $p$-value is $\HeldMinDayExact{}$ (\HeldDayHolmRejects{} day-cluster Holm rejections). Evaluating across multi-week, multi-building sensor deployments will directly strengthen day-cluster power and test roster geometry beyond a single indoor floorplan.
+  \item \textbf{Embedded Deployment Boundary:} Gate~T4 certifies exact integer parity, \PersistentBytes{}~B/mote persistent state, \SharedBytes{}~B shared config, \HostStack{}~B host stack frame in \texttt{ew\_evaluate} (\PanelStack{}~B in panel helpers), and \HeapSymbols{} heap symbols on the tested host ABI, while the replay uses trace-driven MAC timing (including the exclusive grant-expiry boundary at $\mathrm{POLL\_TTL}-1$~ms). Measuring cycle counts and RAM layout directly on an ESP32-S3/ARM Cortex-M4 gateway firmware image is a straightforward engineering next step.
+\end{enumerate}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented \emph{Dual-Scale Age-Transported E-Witnessing} (\texttt{Witness-Sched}), a closed-loop fault isolation and active confirmation scheduling architecture engineered for asynchronous, airtime-capped, lossy wireless sensor networks. By fusing footprint-disjoint macro slope transport (\texttt{SEP-7} plus zero-byte outside-footprint fallback), warmup-anchored local microclimate differencing (\texttt{NEAR-9}) with domino peeling, exact fixed-point Q16 funded e-detection, and surgical tier-2 confirmation polling inside a \PersistentBytes{}~B/mote zero-allocation C11 kernel, \texttt{Witness-Sched} breaks the longstanding trade-off between cohort fault sensitivity, non-stationary false-alarm control, and tight radio budgets. Across \RunCount{} unseen hardware-trace replay runs on the MIT Intel Berkeley archive, \texttt{Witness-Sched} achieves +\MediumActiveGain{}~pp higher pooled fault recall than an identical passive witness decoder at medium budget, reaches \FrontGenerousWitnessRecall{}\% pooled recall in \FrontGenerousWitnessLatency{}~min at generous budget, outperforms Kalman, conformal, PCA, AoI, and legacy synchronous baselines by wide margins on both recall and risk, and retains \OutageDenseShare{}\% of the uncapped dense reference ceiling under severe archive outages.
+
+\section*{Acknowledgment}
+The author thanks the contributors of the MIT Intel Berkeley Research Lab sensor archive for making long-duration indoor telemetry publicly available. AI-assisted software engineering and editorial tooling were used during code verification, statistical auditing, and manuscript preparation; all experimental designs, algorithmic decisions, verification gates, and final claims were audited and verified directly against deterministic replay artifacts. The author declares no conflict of interest.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\balance
+
+\end{document}

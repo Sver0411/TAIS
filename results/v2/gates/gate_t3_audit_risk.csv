@@ -1,0 +1,6 @@
+case,trials,prefix_checks,audit_probability_denominator,confidence_alpha_denominator,true_errors_at_horizon,audits_selected,audits_returned_at_horizon,wrong_audits_returned_at_horizon,reordered_returns,anytime_failures,undercoverage_prefixes,naive_underestimate_prefixes,naive_undefined_prefixes,mean_final_upper_q16,mean_final_naive_risk,pass
+random_loss,32,131072,4,128,16442,32576,24542,3110,0,0,0,61825,134,35984.0,0.12670549125436614,True
+informative_wrong_blackout,32,131072,4,128,16442,32576,28476,0,0,0,0,130770,102,21896.0,0.0,True
+delayed_reordered,32,131072,4,128,16442,32576,31954,4014,25522,0,0,67040,951,22968.0,0.1255994788363674,True
+complete_blackout,32,131072,4,128,16442,32576,0,0,0,0,0,0,131072,65536.0,,True
+upward_allowance_vs_decimal,,4128,,,,,,,,,,,,,,True

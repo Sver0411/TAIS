@@ -1,0 +1,16 @@
+case,loss_budget,checks,transcript_checks,failing_transaction_count,adversarial_erasure_ids,guaranteed_transaction_count,pass,fault_budget,greedy_us,optimum_us,gap_us,feasible,greedy_exact,max_absolute_gap_us
+exhaustive_erasure,0,7203,54,0,,1,True,,,,,,,
+exhaustive_erasure,1,36015,324,1,0,2,True,,,,,,,
+exhaustive_erasure,2,79233,1944,2,0 1,3,True,,,,,,,
+exhaustive_erasure,3,108045,11664,3,0 1 2,4,True,,,,,,,
+byzantine_distinct_peer_threshold_point_geometry,0,13,,,,3,True,1,,,,,,
+byzantine_distinct_peer_threshold_point_geometry,0,49,,,,5,True,2,,,,,,
+byzantine_distinct_peer_threshold_point_geometry,1,76,,,,4,True,1,,,,,,
+byzantine_distinct_peer_threshold_point_geometry,1,403,,,,6,True,2,,,,,,
+byzantine_distinct_peer_threshold_point_geometry,2,277,,,,5,True,1,,,,,,
+byzantine_distinct_peer_threshold_point_geometry,2,1912,,,,7,True,2,,,,,,
+byzantine_distinct_peer_threshold_point_geometry,3,808,,,,6,True,1,,,,,,
+byzantine_distinct_peer_threshold_point_geometry,3,6901,,,,8,True,2,,,,,,
+peer_count_alone_does_not_bound_quorum_geometry,,1,,,,,True,,,,,,,
+explicit_greedy_gap,,1,,,,,True,,6,5,1,,,
+seeded_small_cohorts,,320,,,,,True,,48,34,,189,136,14

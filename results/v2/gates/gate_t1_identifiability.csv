@@ -1,0 +1,16 @@
+case,checks,reordered,empty_anchor_checks,inconsistent_intersections,FAULT,HEALTHY,OUTSIDE_MODEL,UNRESOLVED,pass,delta_mC,diameter_mC,h0_field_mC,h1_field_mC,h1_fault_mC,identical_worlds,certificate
+exhaustive_integer,98874,95580,54,9900,24296,12050,15328,47200,True,,,,,,,
+identical_transcript_boundary,,,,,,,,,True,1,0,0,-1,1,False,HEALTHY
+identical_transcript_boundary,,,,,,,,,True,1,1,1,0,1,True,UNRESOLVED
+identical_transcript_boundary,,,,,,,,,True,1,2,2,1,1,True,UNRESOLVED
+identical_transcript_boundary,,,,,,,,,True,2,1,1,-1,2,False,HEALTHY
+identical_transcript_boundary,,,,,,,,,True,2,2,2,0,2,True,UNRESOLVED
+identical_transcript_boundary,,,,,,,,,True,2,3,3,1,2,True,UNRESOLVED
+identical_transcript_boundary,,,,,,,,,True,1500,1499,1499,-1,1500,False,HEALTHY
+identical_transcript_boundary,,,,,,,,,True,1500,1500,1500,0,1500,True,UNRESOLVED
+identical_transcript_boundary,,,,,,,,,True,1500,1501,1501,1,1500,True,UNRESOLVED
+identical_transcript_boundary,,,,,,,,,True,3000,2999,2999,-1,3000,False,HEALTHY
+identical_transcript_boundary,,,,,,,,,True,3000,3000,3000,0,3000,True,UNRESOLVED
+identical_transcript_boundary,,,,,,,,,True,3000,3001,3001,1,3000,True,UNRESOLVED
+quorum_exhaustive_field_and_c11_parity,14508,,,,,,,,True,,,,,,,
+quorum_uniform_identifiability_with_target_error,315,,,,,,,,True,,,,,,,

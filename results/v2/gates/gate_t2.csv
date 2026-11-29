@@ -1,0 +1,2 @@
+case,n,k1,k2,u1,u2,lhs_q16,one_hit_q16,two_hit_q16_before_cap,ville_max_strong_gain_q16,two_hit_q16_at_ville_max,alarm_q16,reserve_q16,c11_gain_checks,c11_clamp_checks,checks,pass
+laplace_exact_ville_and_funded_two_hit,90373,4812,2404,4813/90374,2405/90374,5922655271/90374,67356,1729199,2462682,3957516,1572864,65520,5,4,14503,True

@@ -1,0 +1,6 @@
+case,checks,pass,strict_panel,outside_panel,local_only
+strict_sep_and_near_rosters,3710,True,,,
+median_signed_threshold_and_anchor_boundaries,2505,True,,,
+slope_freshness_and_span_boundaries,24,True,,,
+outside_panel_majority_up_to_five_faults,2048,True,,,
+directed_strict_outside_local_parity,81,True,1,1,1
