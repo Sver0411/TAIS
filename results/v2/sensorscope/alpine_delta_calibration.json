@@ -1,0 +1,2621 @@
+{
+  "dataset": "EPFL SensorScope Grand-St-Bernard",
+  "prefix_dates": [
+    "2007-09-26",
+    "2007-09-27",
+    "2007-09-28"
+  ],
+  "prefix_coverage": {
+    "2007-09-26": {
+      "valid_24h_observations": 13986,
+      "invalid_24h_temperatures": 23,
+      "session_observations": 1763,
+      "session_observed_stations": 20,
+      "session_samples_by_station": {
+        "2": 90,
+        "3": 90,
+        "4": 90,
+        "5": 90,
+        "7": 90,
+        "8": 90,
+        "9": 90,
+        "10": 90,
+        "11": 53,
+        "12": 90,
+        "13": 90,
+        "14": 90,
+        "15": 90,
+        "17": 90,
+        "20": 90,
+        "25": 90,
+        "28": 90,
+        "29": 90,
+        "31": 90,
+        "32": 90
+      }
+    },
+    "2007-09-27": {
+      "valid_24h_observations": 13691,
+      "invalid_24h_temperatures": 0,
+      "session_observations": 1710,
+      "session_observed_stations": 19,
+      "session_samples_by_station": {
+        "2": 90,
+        "3": 90,
+        "4": 90,
+        "5": 90,
+        "7": 90,
+        "8": 90,
+        "9": 90,
+        "10": 90,
+        "11": 0,
+        "12": 90,
+        "13": 90,
+        "14": 90,
+        "15": 90,
+        "17": 90,
+        "20": 90,
+        "25": 90,
+        "28": 90,
+        "29": 90,
+        "31": 90,
+        "32": 90
+      }
+    },
+    "2007-09-28": {
+      "valid_24h_observations": 13683,
+      "invalid_24h_temperatures": 18,
+      "session_observations": 1714,
+      "session_observed_stations": 19,
+      "session_samples_by_station": {
+        "2": 90,
+        "3": 90,
+        "4": 90,
+        "5": 90,
+        "7": 91,
+        "8": 90,
+        "9": 90,
+        "10": 90,
+        "11": 0,
+        "12": 90,
+        "13": 90,
+        "14": 90,
+        "15": 91,
+        "17": 90,
+        "20": 90,
+        "25": 90,
+        "28": 92,
+        "29": 90,
+        "31": 90,
+        "32": 90
+      }
+    }
+  },
+  "prefix_observed_stations": [
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    17,
+    20,
+    25,
+    28,
+    29,
+    31,
+    32
+  ],
+  "stations_in_roster_order": [
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    17,
+    20,
+    25,
+    28,
+    29,
+    31,
+    32
+  ],
+  "cohort_size": 3,
+  "cohort_min_session_samples": 63,
+  "cohort_centers_station_ids": [
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    12,
+    14,
+    15,
+    17,
+    20,
+    25,
+    28,
+    29,
+    31,
+    32
+  ],
+  "native_six_meter_cohort_center_count": 0,
+  "gain_status": "qualified",
+  "freeze_gains_error": null,
+  "risk_denominator_h": 24,
+  "max_funded_bets_m": 24,
+  "bet_spacing_ms": 45000,
+  "quantiles_mC": {
+    "temp_le15": {
+      "n": 6591,
+      "q975": 2147,
+      "q99": 2837
+    },
+    "temp_15_30": {
+      "n": 8930,
+      "q975": 2403,
+      "q99": 2718
+    },
+    "temp_gt30": {
+      "n": 1824,
+      "q975": 2393,
+      "q99": 2933
+    },
+    "loc_warmup": {
+      "n": 8755,
+      "q975": 2474,
+      "q99": 2945
+    },
+    "loc_pair": {
+      "n": 919,
+      "q975": 1708,
+      "q99": 2077
+    }
+  },
+  "null_scenarios": [
+    "clean_background",
+    "common_env_ramp"
+  ],
+  "null_policies": [
+    "Witness-Sched",
+    "Passive-Witness",
+    "Whittle-AoI",
+    "Correlated-AoI"
+  ],
+  "null_budget": {
+    "name": "medium",
+    "tx": 12,
+    "bytes": 216,
+    "aux_us": 365400
+  },
+  "null_hardware_seed": 31,
+  "null_hardware_traces": [
+    "uniform_budget_burst_sample_20_seed31",
+    "uniform_budget_burst_sample_30_seed31",
+    "uniform_budget_random_copy_20_seed31",
+    "uniform_budget_random_copy_30_seed31"
+  ],
+  "null_bets": {
+    "n": 9665,
+    "k1": 469,
+    "k2": 188,
+    "u1": "235/4833",
+    "u2": "7/358",
+    "strata": [
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Witness-Sched",
+        "n": 122,
+        "k1": 0,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Passive-Witness",
+        "n": 122,
+        "k1": 0,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Whittle-AoI",
+        "n": 70,
+        "k1": 0,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Correlated-AoI",
+        "n": 71,
+        "k1": 1,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Witness-Sched",
+        "n": 119,
+        "k1": 5,
+        "k2": 2
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Passive-Witness",
+        "n": 122,
+        "k1": 5,
+        "k2": 2
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Whittle-AoI",
+        "n": 108,
+        "k1": 2,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Correlated-AoI",
+        "n": 102,
+        "k1": 2,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Witness-Sched",
+        "n": 114,
+        "k1": 1,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Passive-Witness",
+        "n": 115,
+        "k1": 1,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Whittle-AoI",
+        "n": 63,
+        "k1": 0,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Correlated-AoI",
+        "n": 60,
+        "k1": 1,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Witness-Sched",
+        "n": 114,
+        "k1": 4,
+        "k2": 2
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Passive-Witness",
+        "n": 117,
+        "k1": 3,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Whittle-AoI",
+        "n": 97,
+        "k1": 5,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Correlated-AoI",
+        "n": 92,
+        "k1": 2,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Witness-Sched",
+        "n": 120,
+        "k1": 1,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Passive-Witness",
+        "n": 121,
+        "k1": 1,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Whittle-AoI",
+        "n": 63,
+        "k1": 0,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Correlated-AoI",
+        "n": 68,
+        "k1": 1,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Witness-Sched",
+        "n": 119,
+        "k1": 7,
+        "k2": 2
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Passive-Witness",
+        "n": 121,
+        "k1": 6,
+        "k2": 2
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Whittle-AoI",
+        "n": 100,
+        "k1": 5,
+        "k2": 2
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Correlated-AoI",
+        "n": 100,
+        "k1": 3,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Witness-Sched",
+        "n": 110,
+        "k1": 0,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Passive-Witness",
+        "n": 110,
+        "k1": 0,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Whittle-AoI",
+        "n": 58,
+        "k1": 0,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Correlated-AoI",
+        "n": 50,
+        "k1": 1,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Witness-Sched",
+        "n": 109,
+        "k1": 6,
+        "k2": 2
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Passive-Witness",
+        "n": 110,
+        "k1": 5,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Whittle-AoI",
+        "n": 92,
+        "k1": 7,
+        "k2": 3
+      },
+      {
+        "day": "2007-09-26",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Correlated-AoI",
+        "n": 86,
+        "k1": 4,
+        "k2": 2
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Witness-Sched",
+        "n": 117,
+        "k1": 1,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Passive-Witness",
+        "n": 118,
+        "k1": 1,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Whittle-AoI",
+        "n": 80,
+        "k1": 0,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Correlated-AoI",
+        "n": 73,
+        "k1": 0,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Witness-Sched",
+        "n": 120,
+        "k1": 2,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Passive-Witness",
+        "n": 122,
+        "k1": 2,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Whittle-AoI",
+        "n": 99,
+        "k1": 4,
+        "k2": 3
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Correlated-AoI",
+        "n": 99,
+        "k1": 5,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Witness-Sched",
+        "n": 119,
+        "k1": 0,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Passive-Witness",
+        "n": 119,
+        "k1": 0,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Whittle-AoI",
+        "n": 69,
+        "k1": 1,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Correlated-AoI",
+        "n": 64,
+        "k1": 1,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Witness-Sched",
+        "n": 119,
+        "k1": 0,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Passive-Witness",
+        "n": 119,
+        "k1": 0,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Whittle-AoI",
+        "n": 90,
+        "k1": 1,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Correlated-AoI",
+        "n": 88,
+        "k1": 1,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Witness-Sched",
+        "n": 117,
+        "k1": 1,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Passive-Witness",
+        "n": 116,
+        "k1": 1,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Whittle-AoI",
+        "n": 70,
+        "k1": 1,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Correlated-AoI",
+        "n": 70,
+        "k1": 1,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Witness-Sched",
+        "n": 117,
+        "k1": 1,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Passive-Witness",
+        "n": 116,
+        "k1": 1,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Whittle-AoI",
+        "n": 93,
+        "k1": 7,
+        "k2": 4
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Correlated-AoI",
+        "n": 98,
+        "k1": 3,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Witness-Sched",
+        "n": 106,
+        "k1": 1,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Passive-Witness",
+        "n": 105,
+        "k1": 1,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Whittle-AoI",
+        "n": 62,
+        "k1": 0,
+        "k2": 0
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Correlated-AoI",
+        "n": 65,
+        "k1": 1,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Witness-Sched",
+        "n": 106,
+        "k1": 2,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Passive-Witness",
+        "n": 106,
+        "k1": 2,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Whittle-AoI",
+        "n": 87,
+        "k1": 1,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-27",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Correlated-AoI",
+        "n": 83,
+        "k1": 4,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Witness-Sched",
+        "n": 114,
+        "k1": 15,
+        "k2": 4
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Passive-Witness",
+        "n": 125,
+        "k1": 10,
+        "k2": 4
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Whittle-AoI",
+        "n": 95,
+        "k1": 9,
+        "k2": 4
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Correlated-AoI",
+        "n": 94,
+        "k1": 2,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Witness-Sched",
+        "n": 117,
+        "k1": 13,
+        "k2": 4
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Passive-Witness",
+        "n": 125,
+        "k1": 11,
+        "k2": 2
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Whittle-AoI",
+        "n": 118,
+        "k1": 10,
+        "k2": 2
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_burst_sample_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Correlated-AoI",
+        "n": 117,
+        "k1": 5,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Witness-Sched",
+        "n": 105,
+        "k1": 9,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Passive-Witness",
+        "n": 113,
+        "k1": 8,
+        "k2": 2
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Whittle-AoI",
+        "n": 88,
+        "k1": 7,
+        "k2": 2
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Correlated-AoI",
+        "n": 85,
+        "k1": 4,
+        "k2": 2
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Witness-Sched",
+        "n": 107,
+        "k1": 11,
+        "k2": 7
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Passive-Witness",
+        "n": 113,
+        "k1": 11,
+        "k2": 4
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Whittle-AoI",
+        "n": 107,
+        "k1": 12,
+        "k2": 2
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_burst_sample_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Correlated-AoI",
+        "n": 107,
+        "k1": 14,
+        "k2": 3
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Witness-Sched",
+        "n": 110,
+        "k1": 11,
+        "k2": 5
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Passive-Witness",
+        "n": 118,
+        "k1": 10,
+        "k2": 4
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Whittle-AoI",
+        "n": 99,
+        "k1": 5,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "clean_background",
+        "policy": "Correlated-AoI",
+        "n": 99,
+        "k1": 6,
+        "k2": 2
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Witness-Sched",
+        "n": 105,
+        "k1": 20,
+        "k2": 10
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Passive-Witness",
+        "n": 118,
+        "k1": 14,
+        "k2": 7
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Whittle-AoI",
+        "n": 112,
+        "k1": 5,
+        "k2": 2
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_random_copy_20_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Correlated-AoI",
+        "n": 112,
+        "k1": 4,
+        "k2": 1
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Witness-Sched",
+        "n": 104,
+        "k1": 14,
+        "k2": 6
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Passive-Witness",
+        "n": 107,
+        "k1": 10,
+        "k2": 3
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Whittle-AoI",
+        "n": 81,
+        "k1": 15,
+        "k2": 6
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "clean_background",
+        "policy": "Correlated-AoI",
+        "n": 87,
+        "k1": 10,
+        "k2": 5
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Witness-Sched",
+        "n": 102,
+        "k1": 14,
+        "k2": 10
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Passive-Witness",
+        "n": 107,
+        "k1": 20,
+        "k2": 13
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Whittle-AoI",
+        "n": 99,
+        "k1": 12,
+        "k2": 5
+      },
+      {
+        "day": "2007-09-28",
+        "trace": "uniform_budget_random_copy_30_seed31",
+        "scenario": "common_env_ramp",
+        "policy": "Correlated-AoI",
+        "n": 98,
+        "k1": 22,
+        "k2": 12
+      }
+    ]
+  },
+  "ville_lhs_q16": "633461281/9666",
+  "ville_bound_q16": 65536,
+  "ville_lhs_normalized": "633461281/633470976",
+  "ville_lhs_le_bound": true,
+  "one_strong_q16": 88700,
+  "two_strong_q16_before_cap": 2970658,
+  "alarm_q16": 1572864,
+  "funded_two_hit_pass": true,
+  "sha256": {
+    "rosters": "887ad175340443c6a21c99debb6a2bec9ef5fc65659d446dca2d323dc94bb326",
+    "thresholds_mC": "66476821ab8e202a9e22c27e25599f184c3ead54cef3a78f57cfc2c9fea6f11d",
+    "gains_q16": "5109ff691d3dac886602b052d90c0efe4384e56f73b963ecee4c5fa789f02aad",
+    "commissioning_offsets_mC": "953d8492cedc31784d75a951e4ee045ec75570d21ef976cc6fcadde73a0b45df",
+    "frozen_model_sha256": "6c1dd4fa9dbcd4d380198798ce42654a8ab1fd1802feffd703818e6b24add288"
+  },
+  "rosters": [
+    {
+      "station_id": 2,
+      "x_cm": 57940800,
+      "y_cm": 7972100,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        3,
+        11,
+        32
+      ],
+      "near9_station_ids": [
+        3,
+        20,
+        4,
+        8,
+        14,
+        12,
+        15,
+        7,
+        11
+      ],
+      "near9_pair_offsets_mC": [
+        null,
+        -111,
+        null,
+        null,
+        367,
+        null,
+        164,
+        309,
+        null
+      ]
+    },
+    {
+      "station_id": 3,
+      "x_cm": 57933400,
+      "y_cm": 7972900,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        2,
+        11,
+        32
+      ],
+      "near9_station_ids": [
+        2,
+        4,
+        20,
+        8,
+        12,
+        14,
+        15,
+        7,
+        11
+      ],
+      "near9_pair_offsets_mC": [
+        null,
+        -340,
+        -806,
+        -162,
+        -261,
+        null,
+        -411,
+        -16,
+        null
+      ]
+    },
+    {
+      "station_id": 4,
+      "x_cm": 57926400,
+      "y_cm": 7977000,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        3,
+        11,
+        32
+      ],
+      "near9_station_ids": [
+        3,
+        2,
+        20,
+        12,
+        14,
+        8,
+        15,
+        7,
+        11
+      ],
+      "near9_pair_offsets_mC": [
+        340,
+        null,
+        -361,
+        -36,
+        null,
+        -17,
+        -41,
+        509,
+        null
+      ]
+    },
+    {
+      "station_id": 5,
+      "x_cm": 57992800,
+      "y_cm": 8002900,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        9,
+        15,
+        32
+      ],
+      "near9_station_ids": [
+        9,
+        13,
+        17,
+        10,
+        11,
+        7,
+        15,
+        12,
+        14
+      ],
+      "near9_pair_offsets_mC": [
+        -18,
+        null,
+        -120,
+        -430,
+        150,
+        -436,
+        -2106,
+        null,
+        7
+      ]
+    },
+    {
+      "station_id": 7,
+      "x_cm": 57969800,
+      "y_cm": 7976800,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        15,
+        9,
+        32
+      ],
+      "near9_station_ids": [
+        15,
+        14,
+        12,
+        20,
+        11,
+        10,
+        8,
+        13,
+        2
+      ],
+      "near9_pair_offsets_mC": [
+        -685,
+        -32,
+        -30,
+        -565,
+        null,
+        181,
+        1079,
+        680,
+        -309
+      ]
+    },
+    {
+      "station_id": 8,
+      "x_cm": 57954300,
+      "y_cm": 7964100,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        20,
+        11,
+        32
+      ],
+      "near9_station_ids": [
+        20,
+        14,
+        2,
+        12,
+        15,
+        7,
+        3,
+        4,
+        11
+      ],
+      "near9_pair_offsets_mC": [
+        -509,
+        null,
+        null,
+        -94,
+        1,
+        -1079,
+        162,
+        17,
+        null
+      ]
+    },
+    {
+      "station_id": 9,
+      "x_cm": 58002400,
+      "y_cm": 8004900,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        5,
+        15,
+        32
+      ],
+      "near9_station_ids": [
+        5,
+        17,
+        13,
+        10,
+        11,
+        7,
+        15,
+        14,
+        12
+      ],
+      "near9_pair_offsets_mC": [
+        18,
+        63,
+        197,
+        null,
+        null,
+        null,
+        null,
+        190,
+        null
+      ]
+    },
+    {
+      "station_id": 10,
+      "x_cm": 57985900,
+      "y_cm": 7987500,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        13,
+        15,
+        32
+      ],
+      "near9_station_ids": [
+        13,
+        11,
+        5,
+        7,
+        15,
+        9,
+        17,
+        14,
+        12
+      ],
+      "near9_pair_offsets_mC": [
+        309,
+        null,
+        430,
+        -181,
+        4,
+        null,
+        null,
+        77,
+        -76
+      ]
+    },
+    {
+      "station_id": 11,
+      "x_cm": 57978700,
+      "y_cm": 7993100,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        13,
+        15,
+        32
+      ],
+      "near9_station_ids": [
+        13,
+        10,
+        5,
+        7,
+        15,
+        9,
+        12,
+        14,
+        17
+      ],
+      "near9_pair_offsets_mC": [
+        null,
+        null,
+        -150,
+        null,
+        null,
+        null,
+        null,
+        -33,
+        -380
+      ]
+    },
+    {
+      "station_id": 12,
+      "x_cm": 57954000,
+      "y_cm": 7982500,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        14,
+        9,
+        32
+      ],
+      "near9_station_ids": [
+        14,
+        20,
+        15,
+        7,
+        2,
+        8,
+        3,
+        11,
+        4
+      ],
+      "near9_pair_offsets_mC": [
+        null,
+        -170,
+        200,
+        30,
+        null,
+        94,
+        261,
+        null,
+        36
+      ]
+    },
+    {
+      "station_id": 13,
+      "x_cm": 57986600,
+      "y_cm": 7994300,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        10,
+        8,
+        32
+      ],
+      "near9_station_ids": [
+        10,
+        11,
+        5,
+        9,
+        17,
+        7,
+        15,
+        14,
+        12
+      ],
+      "near9_pair_offsets_mC": [
+        -309,
+        null,
+        null,
+        -197,
+        null,
+        -680,
+        -230,
+        null,
+        -440
+      ]
+    },
+    {
+      "station_id": 14,
+      "x_cm": 57956500,
+      "y_cm": 7977900,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        20,
+        11,
+        32
+      ],
+      "near9_station_ids": [
+        20,
+        12,
+        15,
+        7,
+        8,
+        2,
+        3,
+        11,
+        4
+      ],
+      "near9_pair_offsets_mC": [
+        -668,
+        null,
+        -643,
+        32,
+        null,
+        -367,
+        null,
+        33,
+        null
+      ]
+    },
+    {
+      "station_id": 15,
+      "x_cm": 57966800,
+      "y_cm": 7978600,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        7,
+        9,
+        32
+      ],
+      "near9_station_ids": [
+        7,
+        14,
+        12,
+        20,
+        11,
+        8,
+        10,
+        13,
+        2
+      ],
+      "near9_pair_offsets_mC": [
+        685,
+        643,
+        -200,
+        -105,
+        null,
+        -1,
+        -4,
+        230,
+        -164
+      ]
+    },
+    {
+      "station_id": 17,
+      "x_cm": 57999100,
+      "y_cm": 8014400,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        9,
+        15,
+        32
+      ],
+      "near9_station_ids": [
+        9,
+        5,
+        13,
+        11,
+        10,
+        7,
+        15,
+        12,
+        14
+      ],
+      "near9_pair_offsets_mC": [
+        -63,
+        120,
+        null,
+        380,
+        null,
+        null,
+        null,
+        null,
+        287
+      ]
+    },
+    {
+      "station_id": 20,
+      "x_cm": 57951800,
+      "y_cm": 7976800,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        14,
+        9,
+        32
+      ],
+      "near9_station_ids": [
+        14,
+        12,
+        2,
+        8,
+        15,
+        7,
+        3,
+        4,
+        11
+      ],
+      "near9_pair_offsets_mC": [
+        668,
+        170,
+        111,
+        509,
+        105,
+        565,
+        806,
+        361,
+        null
+      ]
+    },
+    {
+      "station_id": 25,
+      "x_cm": 57797000,
+      "y_cm": 7992400,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        31,
+        4,
+        11
+      ],
+      "near9_station_ids": [
+        31,
+        32,
+        28,
+        29,
+        4,
+        3,
+        2,
+        20,
+        12
+      ],
+      "near9_pair_offsets_mC": [
+        -213,
+        null,
+        null,
+        null,
+        -27,
+        -32,
+        null,
+        null,
+        37
+      ]
+    },
+    {
+      "station_id": 28,
+      "x_cm": 57784800,
+      "y_cm": 7980900,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        29,
+        4,
+        11
+      ],
+      "near9_station_ids": [
+        29,
+        31,
+        25,
+        32,
+        4,
+        3,
+        2,
+        20,
+        12
+      ],
+      "near9_pair_offsets_mC": [
+        65,
+        null,
+        null,
+        290,
+        null,
+        null,
+        -206,
+        -292,
+        null
+      ]
+    },
+    {
+      "station_id": 29,
+      "x_cm": 57779000,
+      "y_cm": 7985100,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        28,
+        4,
+        11
+      ],
+      "near9_station_ids": [
+        28,
+        31,
+        25,
+        32,
+        4,
+        3,
+        2,
+        20,
+        12
+      ],
+      "near9_pair_offsets_mC": [
+        -65,
+        -137,
+        null,
+        305,
+        -781,
+        -246,
+        -206,
+        -462,
+        -557
+      ]
+    },
+    {
+      "station_id": 31,
+      "x_cm": 57792700,
+      "y_cm": 7986400,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        25,
+        4,
+        11
+      ],
+      "near9_station_ids": [
+        25,
+        28,
+        32,
+        29,
+        4,
+        3,
+        2,
+        20,
+        12
+      ],
+      "near9_pair_offsets_mC": [
+        213,
+        null,
+        null,
+        137,
+        -304,
+        36,
+        null,
+        -875,
+        -290
+      ]
+    },
+    {
+      "station_id": 32,
+      "x_cm": 57805700,
+      "y_cm": 7984100,
+      "sep7_count": 3,
+      "near9_count": 9,
+      "sep7_station_ids": [
+        25,
+        4,
+        11
+      ],
+      "near9_station_ids": [
+        25,
+        31,
+        28,
+        29,
+        4,
+        3,
+        2,
+        20,
+        12
+      ],
+      "near9_pair_offsets_mC": [
+        null,
+        null,
+        -290,
+        -305,
+        null,
+        null,
+        -656,
+        -797,
+        null
+      ]
+    }
+  ],
+  "thresholds_mC": {
+    "temp_le15": [
+      2147,
+      2837
+    ],
+    "temp_15_30": [
+      2403,
+      2850
+    ],
+    "temp_gt30": [
+      2500,
+      3200
+    ],
+    "loc_warmup": [
+      2474,
+      3000
+    ],
+    "loc_pair": [
+      2550,
+      3250
+    ]
+  },
+  "gains_q16": [
+    16384,
+    285942,
+    2129335
+  ],
+  "commissioning_offsets_mC": {
+    "2": 380,
+    "3": -695,
+    "4": -1030,
+    "5": 20,
+    "7": -611,
+    "8": 233,
+    "9": 227,
+    "10": -610,
+    "11": -190,
+    "12": -496,
+    "13": 139,
+    "14": -403,
+    "15": 2534,
+    "17": 10,
+    "20": 1269,
+    "25": -353,
+    "28": -74,
+    "29": 251,
+    "31": -306,
+    "32": -334
+  },
+  "frozen_model_sha256": {
+    "correlation": "f6b4b58f69085922bfc734bdd28ed384fa85a6cfa270bfa4ae9ab7d70777aee6",
+    "latent": "d2de00bb4c6e20f42e3a00b939e7b33a1d6ca4e6f785038ea3d1479b7d735d7a",
+    "latent_q": "4192f6ae9337417fd90e44e8c362584cc787c2743c76d49e023d23355d6c43bb",
+    "bias_q": "bd04d577b858d0cf58abe810e8f6fa774cc3d31cf1a17fee95666ea54518a49a",
+    "noise": "dc38000bac1e20d4bf2fd13cc19c9a46fbb4d9effdb0a2e99a94f84e9aff702b",
+    "initial": "024678ae98d82bb0e977cbfcaaae6d4d291c80ca9788b7ce6ef4a46c34afa735",
+    "pca_mean": "d99b85dc376c72f77bb7a68583a71d16abb8bbe8591498a3ef770d1d8d1a427c",
+    "pca_scale": "61e8561a036ee305248f882e872487aa322576e6a142563cb5ff5cfb1146ff5f",
+    "pca_loadings": "c71f9103ae4e69e20532e2e6359718003870799c735757efd8b06deee262105d",
+    "pca_threshold": "8182a4e4aef87e40bc65a75714394115b79b9e32322d9416bf8bcf34ddc76d17",
+    "conformal_scores": "e31ff1572c9c61a421b1915c03523ca133ee80befc39b791d4164c14cbde9fe2",
+    "innovation_scale": "6a8a84b571020a7c98e4b14ff82cf904c03ffdc533586ef9394c8e52eaa584bd",
+    "cohort_centers": "97d54951d5dfdb3e37a8d9de6bb27658ddd283b37dd88d6002c783920aac94c2",
+    "pair_bounds_mC": "d1094b1d7240e1c94480560da6745bd5471d0d5afbeb2221d396a10572abd824",
+    "pair_overlap": "8db4ece89e739ef36a701b9e56c9ebdbaae6b8045bf2879b1de7edb80d22caf1",
+    "pair_offsets_mC": "c2b0395f7387258db8b22940be115fabbf2605c715227be7927271df1d67e3cb"
+  },
+  "delta_mC": 3500,
+  "scoring_onset_mC": 2500,
+  "injected_drift_peak_abs_mC": 4000,
+  "threshold_bounds_mC": {
+    "temp_le15": [
+      2050,
+      2800,
+      2800,
+      3600
+    ],
+    "temp_15_30": [
+      2150,
+      2850,
+      2850,
+      3650
+    ],
+    "temp_gt30": [
+      2500,
+      3050,
+      3200,
+      3950
+    ],
+    "loc_warmup": [
+      2300,
+      2900,
+      3000,
+      3750
+    ],
+    "loc_pair": [
+      2550,
+      3150,
+      3250,
+      3950
+    ]
+  },
+  "threshold_bound_order": [
+    "weak_floor",
+    "weak_cap",
+    "strong_floor",
+    "strong_cap"
+  ],
+  "prefix_archive_sha256": "d15d2b4a7446c5b64cdd191f413fdb824bfbdd86c5f7a9e82816cc49aaf0f5f6",
+  "coordinates_sha256": "c4c3d4744e086ea86c22d855a4523d6cb5e295af02757eba8724c6e341d61d2e",
+  "commissioning_screen": {
+    "prefix_dates": [
+      "2007-09-26",
+      "2007-09-27",
+      "2007-09-28"
+    ],
+    "session_start_ms_of_day": 32400000,
+    "session_length_ms": 10800000,
+    "minimum_valid_readings": 30,
+    "max_network_median_deviation_mC": 5000,
+    "reading_outlier_deviation_mC_exclusive": 10000,
+    "max_outliers": 0,
+    "pooled_network_median_mC": -1920.0,
+    "retained_station_ids": [
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      20,
+      25,
+      28,
+      29,
+      31,
+      32
+    ],
+    "excluded_station_ids": [
+      6,
+      18,
+      19
+    ],
+    "station_checks": [
+      {
+        "station_id": 2,
+        "valid_readings": 270,
+        "median_mC": -1500.0,
+        "distance_from_network_median_mC": 420.0,
+        "outliers": 0,
+        "passed": true
+      },
+      {
+        "station_id": 3,
+        "valid_readings": 270,
+        "median_mC": -2890.0,
+        "distance_from_network_median_mC": 970.0,
+        "outliers": 0,
+        "passed": true
+      },
+      {
+        "station_id": 4,
+        "valid_readings": 270,
+        "median_mC": -2870.0,
+        "distance_from_network_median_mC": 950.0,
+        "outliers": 0,
+        "passed": true
+      },
+      {
+        "station_id": 5,
+        "valid_readings": 270,
+        "median_mC": -1880.0,
+        "distance_from_network_median_mC": 40.0,
+        "outliers": 0,
+        "passed": true
+      },
+      {
+        "station_id": 6,
+        "valid_readings": 269,
+        "median_mC": -1640,
+        "distance_from_network_median_mC": 280.0,
+        "outliers": 18,
+        "passed": false
+      },
+      {
+        "station_id": 7,
+        "valid_readings": 271,
+        "median_mC": -2320,
+        "distance_from_network_median_mC": 400.0,
+        "outliers": 0,
+        "passed": true
+      },
+      {
+        "station_id": 8,
+        "valid_readings": 270,
+        "median_mC": -1620.0,
+        "distance_from_network_median_mC": 300.0,
+        "outliers": 0,
+        "passed": true
+      },
+      {
+        "station_id": 9,
+        "valid_readings": 270,
+        "median_mC": -1240.0,
+        "distance_from_network_median_mC": 680.0,
+        "outliers": 0,
+        "passed": true
+      },
+      {
+        "station_id": 10,
+        "valid_readings": 270,
+        "median_mC": -2565.0,
+        "distance_from_network_median_mC": 645.0,
+        "outliers": 0,
+        "passed": true
+      },
+      {
+        "station_id": 11,
+        "valid_readings": 53,
+        "median_mC": -2440,
+        "distance_from_network_median_mC": 520.0,
+        "outliers": 0,
+        "passed": true
+      },
+      {
+        "station_id": 12,
+        "valid_readings": 270,
+        "median_mC": -2335.0,
+        "distance_from_network_median_mC": 415.0,
+        "outliers": 0,
+        "passed": true
+      },
+      {
+        "station_id": 13,
+        "valid_readings": 270,
+        "median_mC": -2195.0,
+        "distance_from_network_median_mC": 275.0,
+        "outliers": 0,
+        "passed": true
+      },
+      {
+        "station_id": 14,
+        "valid_readings": 270,
+        "median_mC": -2535.0,
+        "distance_from_network_median_mC": 615.0,
+        "outliers": 0,
+        "passed": true
+      },
+      {
+        "station_id": 15,
+        "valid_readings": 271,
+        "median_mC": -100,
+        "distance_from_network_median_mC": 1820.0,
+        "outliers": 0,
+        "passed": true
+      },
+      {
+        "station_id": 17,
+        "valid_readings": 270,
+        "median_mC": -1760.0,
+        "distance_from_network_median_mC": 160.0,
+        "outliers": 0,
+        "passed": true
+      },
+      {
+        "station_id": 18,
+        "valid_readings": 270,
+        "median_mC": -1000.0,
+        "distance_from_network_median_mC": 920.0,
+        "outliers": 1,
+        "passed": false
+      },
+      {
+        "station_id": 19,
+        "valid_readings": 238,
+        "median_mC": -24160.0,
+        "distance_from_network_median_mC": 22240.0,
+        "outliers": 58,
+        "passed": false
+      },
+      {
+        "station_id": 20,
+        "valid_readings": 270,
+        "median_mC": -1020.0,
+        "distance_from_network_median_mC": 900.0,
+        "outliers": 0,
+        "passed": true
+      },
+      {
+        "station_id": 25,
+        "valid_readings": 270,
+        "median_mC": -2435.0,
+        "distance_from_network_median_mC": 515.0,
+        "outliers": 0,
+        "passed": true
+      },
+      {
+        "station_id": 28,
+        "valid_readings": 272,
+        "median_mC": -1835.0,
+        "distance_from_network_median_mC": 85.0,
+        "outliers": 0,
+        "passed": true
+      },
+      {
+        "station_id": 29,
+        "valid_readings": 270,
+        "median_mC": -1580.0,
+        "distance_from_network_median_mC": 340.0,
+        "outliers": 0,
+        "passed": true
+      },
+      {
+        "station_id": 31,
+        "valid_readings": 270,
+        "median_mC": -2150.0,
+        "distance_from_network_median_mC": 230.0,
+        "outliers": 0,
+        "passed": true
+      },
+      {
+        "station_id": 32,
+        "valid_readings": 270,
+        "median_mC": -2460.0,
+        "distance_from_network_median_mC": 540.0,
+        "outliers": 0,
+        "passed": true
+      }
+    ]
+  },
+  "prefix_calibration_file_sha256": "bd7fa4431fd4d6e671cb19bd89c3be243009a388d10e7044ddd613b4487a5994",
+  "held_out_benchmark": {
+    "delta_mC": 3500,
+    "scoring_onset_mC": 2500,
+    "injected_drift_peak_abs_mC": 4000,
+    "held_out_dates": [
+      "2007-09-29",
+      "2007-09-30",
+      "2007-10-01",
+      "2007-10-02",
+      "2007-10-03",
+      "2007-10-04",
+      "2007-10-05",
+      "2007-10-06"
+    ],
+    "held_out_archive_rows_sha256": "e23d381311f7ca6d822a25f1e0515d0f9ea613dd79b9d34244db31a9905f51d8",
+    "held_out_coverage": {
+      "2007-09-29": {
+        "valid_24h_observations": 13676,
+        "invalid_24h_temperatures": 12,
+        "session_observations": 1704,
+        "session_observed_stations": 19,
+        "session_samples_by_station": {
+          "2": 90,
+          "3": 90,
+          "4": 90,
+          "5": 90,
+          "7": 90,
+          "8": 90,
+          "9": 84,
+          "10": 90,
+          "11": 0,
+          "12": 90,
+          "13": 90,
+          "14": 90,
+          "15": 90,
+          "17": 90,
+          "20": 90,
+          "25": 90,
+          "28": 90,
+          "29": 90,
+          "31": 90,
+          "32": 90
+        }
+      },
+      "2007-09-30": {
+        "valid_24h_observations": 13604,
+        "invalid_24h_temperatures": 35,
+        "session_observations": 1707,
+        "session_observed_stations": 19,
+        "session_samples_by_station": {
+          "2": 90,
+          "3": 90,
+          "4": 90,
+          "5": 90,
+          "7": 90,
+          "8": 90,
+          "9": 87,
+          "10": 90,
+          "11": 0,
+          "12": 90,
+          "13": 90,
+          "14": 90,
+          "15": 90,
+          "17": 90,
+          "20": 90,
+          "25": 90,
+          "28": 90,
+          "29": 90,
+          "31": 90,
+          "32": 90
+        }
+      },
+      "2007-10-01": {
+        "valid_24h_observations": 13590,
+        "invalid_24h_temperatures": 96,
+        "session_observations": 1710,
+        "session_observed_stations": 19,
+        "session_samples_by_station": {
+          "2": 90,
+          "3": 90,
+          "4": 90,
+          "5": 90,
+          "7": 90,
+          "8": 90,
+          "9": 90,
+          "10": 90,
+          "11": 0,
+          "12": 90,
+          "13": 90,
+          "14": 90,
+          "15": 90,
+          "17": 90,
+          "20": 90,
+          "25": 90,
+          "28": 90,
+          "29": 90,
+          "31": 90,
+          "32": 90
+        }
+      },
+      "2007-10-02": {
+        "valid_24h_observations": 13437,
+        "invalid_24h_temperatures": 108,
+        "session_observations": 1634,
+        "session_observed_stations": 19,
+        "session_samples_by_station": {
+          "2": 90,
+          "3": 90,
+          "4": 90,
+          "5": 90,
+          "7": 90,
+          "8": 90,
+          "9": 90,
+          "10": 90,
+          "11": 0,
+          "12": 90,
+          "13": 90,
+          "14": 90,
+          "15": 90,
+          "17": 90,
+          "20": 90,
+          "25": 77,
+          "28": 79,
+          "29": 75,
+          "31": 74,
+          "32": 69
+        }
+      },
+      "2007-10-03": {
+        "valid_24h_observations": 13795,
+        "invalid_24h_temperatures": 83,
+        "session_observations": 1684,
+        "session_observed_stations": 20,
+        "session_samples_by_station": {
+          "2": 88,
+          "3": 90,
+          "4": 90,
+          "5": 90,
+          "7": 90,
+          "8": 90,
+          "9": 90,
+          "10": 90,
+          "11": 90,
+          "12": 90,
+          "13": 90,
+          "14": 90,
+          "15": 90,
+          "17": 90,
+          "20": 90,
+          "25": 66,
+          "28": 71,
+          "29": 66,
+          "31": 64,
+          "32": 69
+        }
+      },
+      "2007-10-04": {
+        "valid_24h_observations": 14233,
+        "invalid_24h_temperatures": 154,
+        "session_observations": 1796,
+        "session_observed_stations": 20,
+        "session_samples_by_station": {
+          "2": 86,
+          "3": 90,
+          "4": 90,
+          "5": 90,
+          "7": 90,
+          "8": 90,
+          "9": 90,
+          "10": 90,
+          "11": 90,
+          "12": 90,
+          "13": 90,
+          "14": 90,
+          "15": 90,
+          "17": 90,
+          "20": 90,
+          "25": 90,
+          "28": 90,
+          "29": 90,
+          "31": 90,
+          "32": 90
+        }
+      },
+      "2007-10-05": {
+        "valid_24h_observations": 14319,
+        "invalid_24h_temperatures": 0,
+        "session_observations": 1800,
+        "session_observed_stations": 20,
+        "session_samples_by_station": {
+          "2": 90,
+          "3": 90,
+          "4": 90,
+          "5": 90,
+          "7": 90,
+          "8": 90,
+          "9": 90,
+          "10": 90,
+          "11": 90,
+          "12": 90,
+          "13": 90,
+          "14": 90,
+          "15": 90,
+          "17": 90,
+          "20": 90,
+          "25": 90,
+          "28": 90,
+          "29": 90,
+          "31": 90,
+          "32": 90
+        }
+      },
+      "2007-10-06": {
+        "valid_24h_observations": 13456,
+        "invalid_24h_temperatures": 8,
+        "session_observations": 1674,
+        "session_observed_stations": 19,
+        "session_samples_by_station": {
+          "2": 0,
+          "3": 90,
+          "4": 90,
+          "5": 90,
+          "7": 90,
+          "8": 90,
+          "9": 55,
+          "10": 90,
+          "11": 90,
+          "12": 90,
+          "13": 90,
+          "14": 90,
+          "15": 90,
+          "17": 90,
+          "20": 90,
+          "25": 90,
+          "28": 90,
+          "29": 89,
+          "31": 90,
+          "32": 90
+        }
+      }
+    },
+    "station_ids": [
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      20,
+      25,
+      28,
+      29,
+      31,
+      32
+    ],
+    "excluded_station_ids": [
+      6,
+      18,
+      19
+    ],
+    "scenarios": [
+      "clean_background",
+      "single_drift",
+      "cohort_multi_drift",
+      "common_env_ramp",
+      "drift_plus_event",
+      "corrupted_ref_stress"
+    ],
+    "policies": [
+      "Witness-Sched (Alpine-\u03b4)",
+      "Passive-Witness (Alpine-\u03b4)"
+    ],
+    "hardware_trace_count": 24,
+    "trace_profiles": [
+      {
+        "hardware_seed": 31,
+        "id": "uniform_budget_burst_sample_20_seed31",
+        "regime": "e220_burst_20",
+        "attempts": 126,
+        "mean_ack_rtt_ms": 743.095,
+        "hardware_log_sha256": "19eec9831a947fe695a967cc9a4d17b1d6be8dfba4d3dd25b8c819f362fd2d1b"
+      },
+      {
+        "hardware_seed": 31,
+        "id": "uniform_budget_burst_sample_30_seed31",
+        "regime": "e220_burst_30",
+        "attempts": 137,
+        "mean_ack_rtt_ms": 743.112,
+        "hardware_log_sha256": "2c53e556d9cf47840e57015295f425e510185e6a78659d1fcc28bdd0784407cc"
+      },
+      {
+        "hardware_seed": 31,
+        "id": "uniform_budget_random_copy_20_seed31",
+        "regime": "e220_random_20",
+        "attempts": 144,
+        "mean_ack_rtt_ms": 743.137,
+        "hardware_log_sha256": "3f42f7e46d98d7d60b0d0c0186676d02f6e555964957a6247e277188b5cad792"
+      },
+      {
+        "hardware_seed": 31,
+        "id": "uniform_budget_random_copy_30_seed31",
+        "regime": "e220_random_30",
+        "attempts": 147,
+        "mean_ack_rtt_ms": 743.13,
+        "hardware_log_sha256": "1ec53e8d58d00dbaf3cfed3d245fb9b91093c85b3c930f7613495acdc3a16778"
+      },
+      {
+        "hardware_seed": 32,
+        "id": "uniform_budget_burst_sample_20_seed32",
+        "regime": "e220_burst_20",
+        "attempts": 137,
+        "mean_ack_rtt_ms": 743.141,
+        "hardware_log_sha256": "818a438a1f774a8f4f415ac37823f3d28bb72fe4799aa903ae0693d827669fd4"
+      },
+      {
+        "hardware_seed": 32,
+        "id": "uniform_budget_burst_sample_30_seed32",
+        "regime": "e220_burst_30",
+        "attempts": 142,
+        "mean_ack_rtt_ms": 743.119,
+        "hardware_log_sha256": "f5011ddf382004108af9950c472967789b22f7d3b00f6da7894ddf328b94e7f5"
+      },
+      {
+        "hardware_seed": 32,
+        "id": "uniform_budget_random_copy_20_seed32",
+        "regime": "e220_random_20",
+        "attempts": 142,
+        "mean_ack_rtt_ms": 743.16,
+        "hardware_log_sha256": "5939d22ceb3141a6968b3b79f85c71d3d219ccaf7ba218682a75880ad1cfd441"
+      },
+      {
+        "hardware_seed": 32,
+        "id": "uniform_budget_random_copy_30_seed32",
+        "regime": "e220_random_30",
+        "attempts": 140,
+        "mean_ack_rtt_ms": 743.122,
+        "hardware_log_sha256": "1911b4c8ad35a8d263c1bb14fb566dafdacbf94b70af2f690a653548a6dc3ee1"
+      },
+      {
+        "hardware_seed": 33,
+        "id": "uniform_budget_burst_sample_20_seed33",
+        "regime": "e220_burst_20",
+        "attempts": 132,
+        "mean_ack_rtt_ms": 743.102,
+        "hardware_log_sha256": "c52da799c0e9f8df2855c7b75a8f42eaa508552361020d0bc5301cb4211e10a1"
+      },
+      {
+        "hardware_seed": 33,
+        "id": "uniform_budget_burst_sample_30_seed33",
+        "regime": "e220_burst_30",
+        "attempts": 129,
+        "mean_ack_rtt_ms": 743.119,
+        "hardware_log_sha256": "f87670a3686bf77eed76b91f13ad5c7b2ad01548958a67441269b614d34987a8"
+      },
+      {
+        "hardware_seed": 33,
+        "id": "uniform_budget_random_copy_20_seed33",
+        "regime": "e220_random_20",
+        "attempts": 143,
+        "mean_ack_rtt_ms": 743.146,
+        "hardware_log_sha256": "fb32c60aa2bd004b1d30300cbb0ae427029cc65b38d0113fc812fef20ab05b68"
+      },
+      {
+        "hardware_seed": 33,
+        "id": "uniform_budget_random_copy_30_seed33",
+        "regime": "e220_random_30",
+        "attempts": 145,
+        "mean_ack_rtt_ms": 743.121,
+        "hardware_log_sha256": "7c183389c3dbedfc414e598e18445f136a2df10950810fa55be15a3abce20c88"
+      },
+      {
+        "hardware_seed": 34,
+        "id": "uniform_budget_burst_sample_20_seed34",
+        "regime": "e220_burst_20",
+        "attempts": 136,
+        "mean_ack_rtt_ms": 743.125,
+        "hardware_log_sha256": "863fa5d637f55e14d6ff0d074a6026873d08f741bfc8585df591556cf2efe65e"
+      },
+      {
+        "hardware_seed": 34,
+        "id": "uniform_budget_burst_sample_30_seed34",
+        "regime": "e220_burst_30",
+        "attempts": 141,
+        "mean_ack_rtt_ms": 743.057,
+        "hardware_log_sha256": "09c04c44daac6e207ad605ccf5b6d6c25275c99c2acc12ba2a4c7263ad5e2aa0"
+      },
+      {
+        "hardware_seed": 34,
+        "id": "uniform_budget_random_copy_20_seed34",
+        "regime": "e220_random_20",
+        "attempts": 144,
+        "mean_ack_rtt_ms": 743.204,
+        "hardware_log_sha256": "46ebadcb6c5f7c27a16a180bb20ee5a1e8c351a224c2cc23e1b45a6541434abd"
+      },
+      {
+        "hardware_seed": 34,
+        "id": "uniform_budget_random_copy_30_seed34",
+        "regime": "e220_random_30",
+        "attempts": 147,
+        "mean_ack_rtt_ms": 743.175,
+        "hardware_log_sha256": "e9dd383d1e85c5d05324ee584f9d4b9a12ec56cd8d17291f60b15e44b19f15fa"
+      },
+      {
+        "hardware_seed": 35,
+        "id": "uniform_budget_burst_sample_20_seed35",
+        "regime": "e220_burst_20",
+        "attempts": 134,
+        "mean_ack_rtt_ms": 743.143,
+        "hardware_log_sha256": "8f1cb90d467ffe9dc3a8183035f56b4282e513ee2e64ff2eeda30af1a44e72a7"
+      },
+      {
+        "hardware_seed": 35,
+        "id": "uniform_budget_burst_sample_30_seed35",
+        "regime": "e220_burst_30",
+        "attempts": 141,
+        "mean_ack_rtt_ms": 743.168,
+        "hardware_log_sha256": "cbfc9accc84888b6a1c1088019decf579d8cf5215d8c672f28237abfe4aa026c"
+      },
+      {
+        "hardware_seed": 35,
+        "id": "uniform_budget_random_copy_20_seed35",
+        "regime": "e220_random_20",
+        "attempts": 148,
+        "mean_ack_rtt_ms": 743.174,
+        "hardware_log_sha256": "6583dc3674e344bdd1329474b80544010033a6093f0a40515e8654104e722d94"
+      },
+      {
+        "hardware_seed": 35,
+        "id": "uniform_budget_random_copy_30_seed35",
+        "regime": "e220_random_30",
+        "attempts": 148,
+        "mean_ack_rtt_ms": 743.166,
+        "hardware_log_sha256": "b2910853f918c1528c1513552938c77057ad0207783fafeee21a3b9fb9655dd4"
+      },
+      {
+        "hardware_seed": 36,
+        "id": "uniform_budget_burst_sample_20_seed36",
+        "regime": "e220_burst_20",
+        "attempts": 134,
+        "mean_ack_rtt_ms": 743.199,
+        "hardware_log_sha256": "ce2070995d5b33032703dcded33aa180b43924b4761c160e7843b1088b80c65e"
+      },
+      {
+        "hardware_seed": 36,
+        "id": "uniform_budget_burst_sample_30_seed36",
+        "regime": "e220_burst_30",
+        "attempts": 145,
+        "mean_ack_rtt_ms": 743.135,
+        "hardware_log_sha256": "39c70c8d4b6f8733d7e0b14bffcc42bb9978ce485a32d826408812f58ccfba94"
+      },
+      {
+        "hardware_seed": 36,
+        "id": "uniform_budget_random_copy_20_seed36",
+        "regime": "e220_random_20",
+        "attempts": 134,
+        "mean_ack_rtt_ms": 743.138,
+        "hardware_log_sha256": "a4e4425cc14364c69a7f34d567eb1ee8f4df39b5ecad1eb7304b0c2beba0eb5a"
+      },
+      {
+        "hardware_seed": 36,
+        "id": "uniform_budget_random_copy_30_seed36",
+        "regime": "e220_random_30",
+        "attempts": 143,
+        "mean_ack_rtt_ms": 743.147,
+        "hardware_log_sha256": "1b1c1aea2406268183e30c7e6afc0e62ba02cd23a689ec2ea27c31376a98af79"
+      }
+    ],
+    "medium_budget": {
+      "name": "medium",
+      "tx": 12,
+      "bytes": 216,
+      "aux_us": 365400,
+      "window_ms": 300000
+    },
+    "equal_cap_audit": {
+      "budgeted_runs": 2304,
+      "independently_audited_runs": 2304,
+      "independently_audited_windows": 82944,
+      "runs_with_budget_violations": 0,
+      "budget_violations": 0,
+      "maximum_window_tx": 12,
+      "maximum_window_bytes": 216,
+      "maximum_window_aux_us": 365400,
+      "passed": true
+    },
+    "runs_per_scenario_policy": 192,
+    "run_rows": 2304,
+    "summary_rows": 12,
+    "published_truth_rows_matched": 2304
+  }
+}

@@ -969,6 +969,34 @@
 \newcommand{\SsAciRampFF}{36.46}
 \newcommand{\SsAciRisk}{51.48}
 \newcommand{\SsAciSingle}{78.12}
+\newcommand{\SsAlpineActiveCohort}{+0.35}
+\newcommand{\SsAlpineActiveCorrupt}{+5.47}
+\newcommand{\SsAlpineActiveMixed}{+11.98}
+\newcommand{\SsAlpineActiveSingle}{+10.42}
+\newcommand{\SsAlpineDeltaCohort}{+13.72}
+\newcommand{\SsAlpineDeltaCorrupt}{+16.15}
+\newcommand{\SsAlpineDeltaMixed}{+15.10}
+\newcommand{\SsAlpineDeltaSingle}{+11.98}
+\newcommand{\SsAlpineGainTwo}{2,129,335}
+\newcommand{\SsAlpineOutsideShare}{80.74}
+\newcommand{\SsAlpinePassiveCleanFF}{2.09}
+\newcommand{\SsAlpinePassiveCohort}{37.67}
+\newcommand{\SsAlpinePassiveCorrupt}{40.36}
+\newcommand{\SsAlpinePassiveMixed}{23.96}
+\newcommand{\SsAlpinePassiveRampE}{49.74}
+\newcommand{\SsAlpinePassiveRampFF}{4.71}
+\newcommand{\SsAlpinePassiveRisk}{6.90}
+\newcommand{\SsAlpinePassiveSingle}{39.06}
+\newcommand{\SsAlpineRuns}{2,304}
+\newcommand{\SsAlpineUtwo}{1.96}
+\newcommand{\SsAlpineWitnessCleanFF}{2.70}
+\newcommand{\SsAlpineWitnessCohort}{38.02}
+\newcommand{\SsAlpineWitnessCorrupt}{45.83}
+\newcommand{\SsAlpineWitnessMixed}{35.94}
+\newcommand{\SsAlpineWitnessRampE}{48.46}
+\newcommand{\SsAlpineWitnessRampFF}{6.30}
+\newcommand{\SsAlpineWitnessRisk}{8.36}
+\newcommand{\SsAlpineWitnessSingle}{49.48}
 \newcommand{\SsCorrelatedCleanFF}{1.98}
 \newcommand{\SsCorrelatedCohort}{16.32}
 \newcommand{\SsCorrelatedCorrupt}{22.92}
@@ -1261,7 +1289,7 @@ w/o Active Confirmation & \AblNoActiveSingle & \AblNoActiveCohort & \AblNoActive
 \textbf{Full (Witness-Sched) (Tight)} & \textbf{\AblTightFullSingle} & \textbf{\AblTightFullCohort} & \textbf{\AblTightFullCorrupt} & \textbf{\AblTightFullPooled} & \textbf{\AblTightFullCleanFF} & \textbf{\AblTightFullRisk} & \textbf{\AblTightFullDelay} & \textbf{\AblTightFullSlope} \\
 w/o Outside-Footprint Fallback (Tight) & \AblTightNoOutSingle & \AblTightNoOutCohort & \AblTightNoOutCorrupt & \AblTightNoOutPooled & \AblTightNoOutCleanFF & \AblTightNoOutRisk & \AblTightNoOutDelay & \AblTightNoOutSlope \\
 \midrule
-\multicolumn{9}{@{}l}{\textit{Adaptive Huber-gated Kalman check (5-scenario Medium comparison)}} \\
+\multicolumn{9}{@{}l}{\textit{Adaptive Huber-gated Kalman check (5-scenario Medium comparison, excl.\ Mixed)}} \\
 \textbf{Witness-Sched} & \textbf{\RkWitnessSingle} & \textbf{\RkWitnessCohort} & \textbf{\RkWitnessCorrupt} & \textbf{\RkWitnessPooled} & \textbf{\RkWitnessCleanFF} & \textbf{\RkWitnessRisk} & \textbf{\RkWitnessDelay} & \textbf{100.00} \\
 Spatial-Kalman-Active & \RkKalmanSingle & \RkKalmanCohort & \RkKalmanCorrupt & \RkKalmanPooled & \RkKalmanCleanFF & \RkKalmanRisk & \RkKalmanDelay & \textemdash \\
 Adaptive-Kalman-Robust & \RkRobustSingle & \RkRobustCohort & \RkRobustCorrupt & \RkRobustPooled & \RkRobustCleanFF & \RkRobustRisk & \RkRobustDelay & \textemdash \\
@@ -1275,7 +1303,7 @@ Witness-Sched ($\Delta_{\mathrm{bet}}=180$~s) & \BetOneEightySingle & \BetOneEig
 \end{tabular}
 }
 \par\smallskip
-\parbox{.98\textwidth}{\footnotesize Rates are percentages; Delay is deadline-censored latency (min; cohort delay in the $\Delta_{\mathrm{bet}}$ block). The rightmost column reports macro slope-transport coverage (\%) for ablations and total sent grants for $\Delta_{\mathrm{bet}}$. Adaptive-Kalman-Robust adds a $2.5\sigma$ Huber gate, $0.98$/10-min forgetting factor, and prefix-fitted threshold. All \ExtAuditedRuns{} extension replays passed equal-cap ledger auditing with 0 violations.}
+\parbox{.98\textwidth}{\footnotesize Rates are percentages; Delay is deadline-censored latency (min; cohort delay in the $\Delta_{\mathrm{bet}}$ block). Pooled recall averages over all 6 scenarios in the ablation and Tight blocks, 5 scenarios (excluding Mixed) in the Adaptive Kalman block, and Single+Cohort in the 4-scenario $\Delta_{\mathrm{bet}}$ block. The rightmost column reports macro slope-transport coverage (\%) for ablations and total sent grants for $\Delta_{\mathrm{bet}}$. Adaptive-Kalman-Robust adds a $2.5\sigma$ Huber gate, $0.98$/10-min forgetting factor, and prefix-fitted threshold. All \ExtAuditedRuns{} extension replays passed equal-cap ledger auditing with 0 violations.}
 \end{table*}
 }
 
@@ -1289,7 +1317,7 @@ Witness-Sched ($\Delta_{\mathrm{bet}}=180$~s) & \BetOneEightySingle & \BetOneEig
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
-Policy & Step $\pm 3.5^\circ$C & Step delay & Drift $\pm 2.5^\circ$C & Drift $\pm 3.0^\circ$C & Sub-$\delta$ ($2.0^\circ$C) & Spike false latch $\downarrow$ & Stuck session \\
+Policy & Step $\pm 3.5^\circ$C & Step delay & Drift $\pm 2.5^\circ$C & Drift $\pm 3.0^\circ$C & Sub-$\delta$ ($2.0^\circ$C, sess.) & Spike false latch $\downarrow$ & Stuck session \\
 \midrule
 \textbf{Witness-Sched} & \textbf{\MfWitnessStep} & \textbf{\MfWitnessStepDelay} & \textbf{\MfWitnessDriftTwoFive} & \textbf{\MfWitnessDriftThree} & \textbf{\MfWitnessSubCrit} & \textbf{\MfWitnessSpikeRisk} & \textbf{\MfWitnessStuckSess} \\
 Passive-Witness & \MfPassiveStep & \MfPassiveStepDelay & \MfPassiveDriftTwoFive & \MfPassiveDriftThree & \MfPassiveSubCrit & \MfPassiveSpikeRisk & \MfPassiveStuckSess \\
@@ -1301,7 +1329,7 @@ Dynamic-PCA & \MfPcaStep & \MfPcaStepDelay & \MfPcaDriftTwoFive & \MfPcaDriftThr
 \end{tabular}
 }
 \par\smallskip
-\parbox{.98\textwidth}{\footnotesize Rates are percentages (192 runs/scenario); Step delay is deadline-censored latency (min). Spike false latch counts healthy targets falsely latched across three isolated $\pm 5.0^\circ$C single-sample glitches (lower is better). All six policies scored 0.00\% timely 15-min recall on silent stuck-at ramps because $\Delta y=0$ never triggers node-local uplinks; the last column reports full-session stuck detection.}
+\parbox{.98\textwidth}{\footnotesize Rates are percentages (192 runs/scenario); Step delay is deadline-censored latency (min). Step $\pm 3.5^\circ$C and Drift $\pm 2.5/\pm 3.0^\circ$C report timely 15-min recall from material onset ($\delta{=}2.5^\circ$C); Sub-$\delta$ ($2.0^\circ$C, sess.) never crosses $\delta$ (no onset clock) and reports full-session target latch rate (measuring sub-threshold restraint vs.\ over-alarming). Spike false latch counts healthy targets falsely latched across three isolated $\pm 5.0^\circ$C single-sample glitches (lower is better). All six policies scored 0.00\% timely 15-min recall on silent stuck-at ramps because $\Delta y{=}0$ never triggers node-local uplinks; the last column reports full-session stuck detection.}
 \end{table*}
 }
 
@@ -1317,7 +1345,8 @@ Dynamic-PCA & \MfPcaStep & \MfPcaStepDelay & \MfPcaDriftTwoFive & \MfPcaDriftThr
 \toprule
 Policy & Single & Cohort & Mixed & Corrupt & Clean FF & Ramp FF & Ramp E & Clean risk \\
 \midrule
-\textbf{Witness-Sched} & \textbf{\SsWitnessSingle} & \textbf{\SsWitnessCohort} & \textbf{\SsWitnessMixed} & \textbf{\SsWitnessCorrupt} & \textbf{\SsWitnessCleanFF} & \textbf{\SsWitnessRampFF} & \textbf{\SsWitnessRampE} & \textbf{\SsWitnessRisk} \\
+\multicolumn{9}{@{}l}{\textit{Zero-shot transfer with indoor $\delta{=}2.5^\circ$C bounds (self-flagged 3-hit diagnostic gains)}} \\
+\textbf{Witness-Sched (Indoor-$\delta$)} & \textbf{\SsWitnessSingle} & \textbf{\SsWitnessCohort} & \textbf{\SsWitnessMixed} & \textbf{\SsWitnessCorrupt} & \textbf{\SsWitnessCleanFF} & \textbf{\SsWitnessRampFF} & \textbf{\SsWitnessRampE} & \textbf{\SsWitnessRisk} \\
 Passive-Witness & \SsPassiveSingle & \SsPassiveCohort & \SsPassiveMixed & \SsPassiveCorrupt & \SsPassiveCleanFF & \SsPassiveRampFF & \SsPassiveRampE & \SsPassiveRisk \\
 Whittle-AoI & \SsWhittleSingle & \SsWhittleCohort & \SsWhittleMixed & \SsWhittleCorrupt & \SsWhittleCleanFF & \SsWhittleRampFF & \SsWhittleRampE & \SsWhittleRisk \\
 Correlated-AoI & \SsCorrelatedSingle & \SsCorrelatedCohort & \SsCorrelatedMixed & \SsCorrelatedCorrupt & \SsCorrelatedCleanFF & \SsCorrelatedRampFF & \SsCorrelatedRampE & \SsCorrelatedRisk \\
@@ -1325,11 +1354,15 @@ Spatial-Kalman-Active & \SsKalmanSingle & \SsKalmanCohort & \SsKalmanMixed & \Ss
 Dynamic-PCA & \SsPcaSingle & \SsPcaCohort & \SsPcaMixed & \SsPcaCorrupt & \SsPcaCleanFF & \SsPcaRampFF & \SsPcaRampE & \SsPcaRisk \\
 Adaptive-Conformal-AgeBlind & \SsAciSingle & \SsAciCohort & \SsAciMixed & \SsAciCorrupt & \SsAciCleanFF & \SsAciRampFF & \SsAciRampE & \SsAciRisk \\
 \midrule
-Oracle-Dense-Ref & \SsDenseSingle & \SsDenseCohort & \SsDenseMixed & \SsDenseCorrupt & \SsDenseCleanFF & \SsDenseRampFF & \SsDenseRampE & \SsDenseRisk \\
+\multicolumn{9}{@{}l}{\textit{Prefix-calibrated alpine materiality ($\delta{=}3.5^\circ$C; qualified 2-hit Ville gate, identical 2.5$^\circ$C onset scoring)}} \\
+\textbf{Witness-Sched (Alpine-$\delta$)} & \textbf{\SsAlpineWitnessSingle} & \textbf{\SsAlpineWitnessCohort} & \textbf{\SsAlpineWitnessMixed} & \textbf{\SsAlpineWitnessCorrupt} & \textbf{\SsAlpineWitnessCleanFF} & \textbf{\SsAlpineWitnessRampFF} & \textbf{\SsAlpineWitnessRampE} & \textbf{\SsAlpineWitnessRisk} \\
+Passive-Witness (Alpine-$\delta$) & \SsAlpinePassiveSingle & \SsAlpinePassiveCohort & \SsAlpinePassiveMixed & \SsAlpinePassiveCorrupt & \SsAlpinePassiveCleanFF & \SsAlpinePassiveRampFF & \SsAlpinePassiveRampE & \SsAlpinePassiveRisk \\
+\midrule
+Oracle-Dense-Ref (uncapped) & \SsDenseSingle & \SsDenseCohort & \SsDenseMixed & \SsDenseCorrupt & \SsDenseCleanFF & \SsDenseRampFF & \SsDenseRampE & \SsDenseRisk \\
 \bottomrule
 \end{tabular}
 }
 \par\smallskip
-\parbox{.98\textwidth}{\footnotesize Eight unseen alpine days (Sep.~29--Oct.~6, 2007; \SsRuns{} runs, 0 budget violations) after prefix-only commissioning on Sep.~26--28 (automatically excluding \SsExcludedCount{} broken stations). Because alpine microclimate swings exceed indoor $2.5^\circ$C caps, the Ville gate self-flags diagnostic 3-hit gains while the zero-byte outside-footprint panel covers \SsOutsideShare{}\% of Witness-Sched reports.}
+\parbox{.98\textwidth}{\footnotesize Eight unseen alpine days (Sep.~29--Oct.~6, 2007; \SsRuns{} zero-shot + \SsAlpineRuns{} Alpine-$\delta$ runs, 0 budget violations) after prefix-only commissioning on Sep.~26--28 (automatically excluding \SsExcludedCount{} broken stations). Under indoor $2.5^\circ$C caps, the Ville gate self-flags 3-hit diagnostic gains while outside-footprint fallback covers \SsOutsideShare{}\% of reports. Matching prefix materiality to alpine swings ($\delta{=}3.5^\circ$C; $u_2{=}\SsAlpineUtwo{}\%$, qualified 2-hit $g_2{=}\SsAlpineGainTwo{}$) lifts recall by \SsAlpineDeltaSingle{} to \SsAlpineDeltaCorrupt{}~pp while further cutting clean risk to \SsAlpineWitnessRisk{}\%.}
 \end{table*}
 }

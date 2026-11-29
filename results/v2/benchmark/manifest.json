@@ -376,7 +376,7 @@
     "exact_test": "inclusive two-sided sign flips on rational paired differences",
     "paired_latency_resolution_ms": 100
   },
-  "report_source_sha256": "268b24cc0a62397ccd6476594ee271f7797a42522bdf32e7b52618856f0539b0",
+  "report_source_sha256": "d2c2359edeb7eda9903c93a99768f682e6989e8e506f4f405aba0e2213332a88",
   "artifact_sha256": {
     "benchmark/runs.csv": "c41895d5e1c344ebfc4bf7ac964857edcaea4775f2f9e166b918354de68bbadc",
     "benchmark/summary.csv": "aac9a3d3974d2effbe4c19fbaed077a31fdfa17eea644000b1b974fd9d82b3ae",
@@ -384,13 +384,13 @@
     "benchmark/budget_frontier.csv": "d970abbbeae1ab93ac67bacb473eac0832ee559a193c140667e15ed8e38dd150",
     "benchmark/blind_confirmatory.csv": "6fc6a18b022a459fb761be35882ee241394aac4c2d843ad9b1e88e1378f0b4eb",
     "benchmark/TABLES_AND_SUMMARY.md": "47d9b298ad3f218e232527c1c7c762e43789b32763b0f37a35b805f6ebe18061",
-    "figures/fig1_budget_frontier.pdf": "b11389902ab163b8afa8059beb6de8e8e78c9df5f6e70048fcff70b3a628afa2",
+    "figures/fig1_budget_frontier.pdf": "7a59209844f1ed9339c25110f376638485f05ec87cf0c653cb3efd315ee25762",
     "figures/fig1_budget_frontier.png": "2076e304d6011a9d9c7ddc7c550d63aa8e1fbb2f981b0a17d9b9cf52a33702e2",
-    "figures/fig2_scenario_comparison.pdf": "7c74a687ce4dca2bf6cccbd5569c5c786bc5cbc8328fba5fbf6acce468a4c89a",
+    "figures/fig2_scenario_comparison.pdf": "2ff04fd01a743fb707bbece0f26f83521cfdfc104fe39a9bf229e72aeb88457d",
     "figures/fig2_scenario_comparison.png": "84c377f74b3160dede73ec01f597d717e3e8e07294f4269b972e565f392ee760",
-    "figures/fig3_witness_sharing_and_latency.pdf": "92da419962eec4527961b378b5256c7b64a9610e6cf9f5e84be5504b5bc0fc41",
+    "figures/fig3_witness_sharing_and_latency.pdf": "6dc46b52cd1a9956e92cf19d56c0307840ef2f1fbd6b9e0d52330d0fbe867ca4",
     "figures/fig3_witness_sharing_and_latency.png": "1f03b1ba0d42018bf264124523d7b0549e5eb3d5c9d979fd4e313330d8858bee",
-    "figures/fig4_theorem_gates.pdf": "7fbac846e767f29a02cd3bc61d1056a8ffc7b1bae4690c0d12ca3e75aa9df42a",
-    "figures/fig4_theorem_gates.png": "c3f5e588d84d5cde5219ed0066d348c743b7277acd000b7190624e166ec86e26"
+    "figures/fig4_theorem_gates.pdf": "c78987f17a703fc7e01ee1eab91be4b7de42e17e7892b703eda086ede334fbf5",
+    "figures/fig4_theorem_gates.png": "2d6bb37fd195999d4ff57240eff4848535bae96e7e4aa00da29c562581830c29"
   }
 }

@@ -583,7 +583,7 @@ def extension_tables(macros):
             cells = [rf"\textbf{{{c}}}" for c in cells]
         ab_rows.append(cells)
 
-    ab_rows += [r"\midrule", r"\multicolumn{9}{@{}l}{\textit{Adaptive Huber-gated Kalman check (5-scenario Medium comparison)}} \\"]
+    ab_rows += [r"\midrule", r"\multicolumn{9}{@{}l}{\textit{Adaptive Huber-gated Kalman check (5-scenario Medium comparison, excl.\ Mixed)}} \\"]
     for variant, short in (("Witness-Sched", "RkWitness"), ("Spatial-Kalman-Active", "RkKalman"), ("Adaptive-Kalman-Robust", "RkRobust")):
         r = rk[variant, "pooled"]
         cells = [
@@ -623,6 +623,7 @@ def extension_tables(macros):
         ("Variant / configuration", "Single", "Cohort", "Corrupt", "Pooled", "Clean FF", "Clean risk", "Delay", "Slope / Grants"),
         ab_rows,
         r"Rates are percentages; Delay is deadline-censored latency (min; cohort delay in the $\Delta_{\mathrm{bet}}$ block). "
+        r"Pooled recall averages over all 6 scenarios in the ablation and Tight blocks, 5 scenarios (excluding Mixed) in the Adaptive Kalman block, and Single+Cohort in the 4-scenario $\Delta_{\mathrm{bet}}$ block. "
         r"The rightmost column reports macro slope-transport coverage (\%) for ablations and total sent grants for $\Delta_{\mathrm{bet}}$. "
         r"Adaptive-Kalman-Robust adds a $2.5\sigma$ Huber gate, $0.98$/10-min forgetting factor, and prefix-fitted threshold. "
         r"All \ExtAuditedRuns{} extension replays passed equal-cap ledger auditing with 0 violations.",
@@ -663,11 +664,13 @@ def extension_tables(macros):
         "MultiFaultTable", "tab:multifault",
         "Multi-Fault Taxonomy, Critical-Amplitude Sweep, and Transient-Spike Immunity (Held-Out Medium)",
         ("Policy", r"Step $\pm 3.5^\circ$C", "Step delay", r"Drift $\pm 2.5^\circ$C", r"Drift $\pm 3.0^\circ$C",
-         r"Sub-$\delta$ ($2.0^\circ$C)", r"Spike false latch $\downarrow$", "Stuck session"),
+         r"Sub-$\delta$ ($2.0^\circ$C, sess.)", r"Spike false latch $\downarrow$", "Stuck session"),
         mf_rows,
         r"Rates are percentages (192 runs/scenario); Step delay is deadline-censored latency (min). "
+        r"Step $\pm 3.5^\circ$C and Drift $\pm 2.5/\pm 3.0^\circ$C report timely 15-min recall from material onset ($\delta{=}2.5^\circ$C); "
+        r"Sub-$\delta$ ($2.0^\circ$C, sess.) never crosses $\delta$ (no onset clock) and reports full-session target latch rate (measuring sub-threshold restraint vs.\ over-alarming). "
         r"Spike false latch counts healthy targets falsely latched across three isolated $\pm 5.0^\circ$C single-sample glitches (lower is better). "
-        r"All six policies scored 0.00\% timely 15-min recall on silent stuck-at ramps because $\Delta y=0$ never triggers node-local uplinks; "
+        r"All six policies scored 0.00\% timely 15-min recall on silent stuck-at ramps because $\Delta y{=}0$ never triggers node-local uplinks; "
         r"the last column reports full-session stuck detection.",
     )
 
@@ -676,9 +679,19 @@ def extension_tables(macros):
     for name, expected in ss_manifest["output_sha256"].items():
         if sha256((RESULTS / "sensorscope" / name).read_bytes()).hexdigest() != expected:
             raise ValueError(f"SensorScope checksum mismatch for {name}")
+    ss_alp_manifest = json.loads((RESULTS / "sensorscope/alpine_delta_manifest.json").read_text())
+    for name, expected in ss_alp_manifest["output_sha256"].items():
+        if sha256((RESULTS / "sensorscope" / name).read_bytes()).hexdigest() != expected:
+            raise ValueError(f"SensorScope Alpine-delta checksum mismatch for {name}")
+    if ss_alp_manifest["gain_status"] != "qualified" or ss_alp_manifest["equal_cap_audit"]["budget_violations"] != 0:
+        raise ValueError("SensorScope Alpine-delta gate or audit did not pass")
+    ss_alp_cal = json.loads((RESULTS / "sensorscope/alpine_delta_calibration.json").read_text())
+    ss_alp_sum = indexed(read_csv("sensorscope/alpine_delta_summary.csv"), "scenario", "policy")
+    ss_alp_runs = read_csv("sensorscope/alpine_delta_runs.csv")
     ss_runs = read_csv("sensorscope/sensorscope_runs.csv")
     ss_sum = indexed(read_csv("sensorscope/sensorscope_summary.csv"), "scenario", "policy")
     define(macros, "SsRuns", count(ss_manifest["run_rows"]))
+    define(macros, "SsAlpineRuns", count(ss_alp_manifest["run_rows"]))
     define(macros, "SsViolations", count(ss_manifest["equal_cap_audit"]["budget_violations"]))
     define(macros, "SsStations", count(len(ss_manifest["station_ids"])))
     define(macros, "SsRawStations", count(len(ss_manifest["station_ids"]) + len(ss_manifest["excluded_station_ids"])))
@@ -686,20 +699,23 @@ def extension_tables(macros):
     ws_ss = [r for r in ss_runs if r["policy"] == "Witness-Sched"]
     ss_out_share = sum(int(r["outside_slope_samples"]) for r in ws_ss) / sum(int(r["witness_samples"]) for r in ws_ss)
     define(macros, "SsOutsideShare", f"{100 * ss_out_share:.2f}")
+    ws_alp = [r for r in ss_alp_runs if r["policy"] == "Witness-Sched (Alpine-\u03b4)"]
+    ss_alp_out_share = sum(int(r["outside_slope_samples"]) for r in ws_alp) / sum(int(r["witness_samples"]) for r in ws_alp)
+    define(macros, "SsAlpineOutsideShare", f"{100 * ss_alp_out_share:.2f}")
+    alp_u2 = Fraction(ss_alp_cal["null_bets"]["u2"])
+    define(macros, "SsAlpineUtwo", f"{100 * float(alp_u2):.2f}")
+    define(macros, "SsAlpineGainTwo", count(ss_alp_cal["gains_q16"][2]))
     ss_policies = (
-        ("Witness-Sched", "Witness"),
-        ("Passive-Witness", "Passive"),
-        ("Whittle-AoI", "Whittle"),
-        ("Correlated-AoI", "Correlated"),
-        ("Spatial-Kalman-Active", "Kalman"),
-        ("Dynamic-PCA", "Pca"),
-        ("Adaptive-Conformal-AgeBlind", "Aci"),
-        ("Oracle-Dense-Ref", "Dense"),
+        ("Witness-Sched", "Witness", "Witness-Sched (Indoor-$\\delta$)"),
+        ("Passive-Witness", "Passive", "Passive-Witness"),
+        ("Whittle-AoI", "Whittle", "Whittle-AoI"),
+        ("Correlated-AoI", "Correlated", "Correlated-AoI"),
+        ("Spatial-Kalman-Active", "Kalman", "Spatial-Kalman-Active"),
+        ("Dynamic-PCA", "Pca", "Dynamic-PCA"),
+        ("Adaptive-Conformal-AgeBlind", "Aci", "Adaptive-Conformal-AgeBlind"),
     )
-    ss_rows = []
-    for pol, short in ss_policies:
-        if short == "Dense":
-            ss_rows.append(r"\midrule")
+    ss_rows = [r"\multicolumn{9}{@{}l}{\textit{Zero-shot transfer with indoor $\delta{=}2.5^\circ$C bounds (self-flagged 3-hit diagnostic gains)}} \\"]
+    for pol, short, label in ss_policies:
         s1 = ss_sum["single_drift", pol]
         sc = ss_sum["cohort_multi_drift", pol]
         sm = ss_sum["drift_plus_event", pol]
@@ -707,7 +723,7 @@ def extension_tables(macros):
         cl = ss_sum["clean_background", pol]
         rm = ss_sum["common_env_ramp", pol]
         cells = [
-            pol,
+            label,
             define(macros, f"Ss{short}Single", number(s1["timely_fault_recall"], "%")),
             define(macros, f"Ss{short}Cohort", number(sc["timely_fault_recall"], "%")),
             define(macros, f"Ss{short}Mixed", number(sm["timely_fault_recall"], "%")),
@@ -721,14 +737,67 @@ def extension_tables(macros):
             cells = [rf"\textbf{{{c}}}" for c in cells]
         ss_rows.append(cells)
 
+    ss_rows += [r"\midrule", r"\multicolumn{9}{@{}l}{\textit{Prefix-calibrated alpine materiality ($\delta{=}3.5^\circ$C; qualified 2-hit Ville gate, identical 2.5$^\circ$C onset scoring)}} \\"]
+    for pol, short, label in (
+        ("Witness-Sched (Alpine-\u03b4)", "AlpineWitness", r"Witness-Sched (Alpine-$\delta$)"),
+        ("Passive-Witness (Alpine-\u03b4)", "AlpinePassive", r"Passive-Witness (Alpine-$\delta$)"),
+    ):
+        s1 = ss_alp_sum["single_drift", pol]
+        sc = ss_alp_sum["cohort_multi_drift", pol]
+        sm = ss_alp_sum["drift_plus_event", pol]
+        sr = ss_alp_sum["corrupted_ref_stress", pol]
+        cl = ss_alp_sum["clean_background", pol]
+        rm = ss_alp_sum["common_env_ramp", pol]
+        cells = [
+            label,
+            define(macros, f"Ss{short}Single", number(s1["timely_fault_recall"], "%")),
+            define(macros, f"Ss{short}Cohort", number(sc["timely_fault_recall"], "%")),
+            define(macros, f"Ss{short}Mixed", number(sm["timely_fault_recall"], "%")),
+            define(macros, f"Ss{short}Corrupt", number(sr["timely_fault_recall"], "%")),
+            define(macros, f"Ss{short}CleanFF", number(cl["false_fault_rate"], "%")),
+            define(macros, f"Ss{short}RampFF", number(rm["event_false_fault_rate"], "%")),
+            define(macros, f"Ss{short}RampE", number(rm["physical_event_recall"], "%")),
+            define(macros, f"Ss{short}Risk", number(cl["first_latch_session_risk"], "%")),
+        ]
+        if short == "AlpineWitness":
+            cells = [rf"\textbf{{{c}}}" for c in cells]
+        ss_rows.append(cells)
+
+    ss_rows.append(r"\midrule")
+    s1 = ss_sum["single_drift", "Oracle-Dense-Ref"]
+    sc = ss_sum["cohort_multi_drift", "Oracle-Dense-Ref"]
+    sm = ss_sum["drift_plus_event", "Oracle-Dense-Ref"]
+    sr = ss_sum["corrupted_ref_stress", "Oracle-Dense-Ref"]
+    cl = ss_sum["clean_background", "Oracle-Dense-Ref"]
+    rm = ss_sum["common_env_ramp", "Oracle-Dense-Ref"]
+    ss_rows.append([
+        "Oracle-Dense-Ref (uncapped)",
+        define(macros, "SsDenseSingle", number(s1["timely_fault_recall"], "%")),
+        define(macros, "SsDenseCohort", number(sc["timely_fault_recall"], "%")),
+        define(macros, "SsDenseMixed", number(sm["timely_fault_recall"], "%")),
+        define(macros, "SsDenseCorrupt", number(sr["timely_fault_recall"], "%")),
+        define(macros, "SsDenseCleanFF", number(cl["false_fault_rate"], "%")),
+        define(macros, "SsDenseRampFF", number(rm["event_false_fault_rate"], "%")),
+        define(macros, "SsDenseRampE", number(rm["physical_event_recall"], "%")),
+        define(macros, "SsDenseRisk", number(cl["first_latch_session_risk"], "%")),
+    ])
+
+    for scen, tag in (("single_drift", "Single"), ("cohort_multi_drift", "Cohort"),
+                      ("drift_plus_event", "Mixed"), ("corrupted_ref_stress", "Corrupt")):
+        alp_val = Decimal(ss_alp_sum[scen, "Witness-Sched (Alpine-\u03b4)"]["timely_fault_recall"])
+        ind_val = Decimal(ss_sum[scen, "Witness-Sched"]["timely_fault_recall"])
+        pas_val = Decimal(ss_alp_sum[scen, "Passive-Witness (Alpine-\u03b4)"]["timely_fault_recall"])
+        define(macros, f"SsAlpineDelta{tag}", f"{(alp_val - ind_val) * 100:+.2f}")
+        define(macros, f"SsAlpineActive{tag}", f"{(alp_val - pas_val) * 100:+.2f}")
+
     sensorscope_tbl = table(
         "SensorScopeTable", "tab:sensorscope",
         r"Second Independent Dataset: EPFL SensorScope Grand-St-Bernard Outdoor Alpine WSN (20 Stations, 12 TX / 5 min)",
         ("Policy", "Single", "Cohort", "Mixed", "Corrupt", "Clean FF", "Ramp FF", "Ramp E", "Clean risk"),
         ss_rows,
-        r"Eight unseen alpine days (Sep.~29--Oct.~6, 2007; \SsRuns{} runs, 0 budget violations) after prefix-only commissioning on Sep.~26--28 "
-        r"(automatically excluding \SsExcludedCount{} broken stations). Because alpine microclimate swings exceed indoor $2.5^\circ$C caps, "
-        r"the Ville gate self-flags diagnostic 3-hit gains while the zero-byte outside-footprint panel covers \SsOutsideShare{}\% of Witness-Sched reports.",
+        r"Eight unseen alpine days (Sep.~29--Oct.~6, 2007; \SsRuns{} zero-shot + \SsAlpineRuns{} Alpine-$\delta$ runs, 0 budget violations) after prefix-only commissioning on Sep.~26--28 "
+        r"(automatically excluding \SsExcludedCount{} broken stations). Under indoor $2.5^\circ$C caps, the Ville gate self-flags 3-hit diagnostic gains while outside-footprint fallback covers \SsOutsideShare{}\% of reports. "
+        r"Matching prefix materiality to alpine swings ($\delta{=}3.5^\circ$C; $u_2{=}\SsAlpineUtwo{}\%$, qualified 2-hit $g_2{=}\SsAlpineGainTwo{}$) lifts recall by \SsAlpineDeltaSingle{} to \SsAlpineDeltaCorrupt{}~pp while further cutting clean risk to \SsAlpineWitnessRisk{}\%.",
     )
     return [ablation_tbl, multifault_tbl, sensorscope_tbl]
 

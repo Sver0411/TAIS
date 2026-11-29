@@ -675,13 +675,13 @@ def draw_figures(path, summary, frontier, gate_results):
 
     fig, (ax, stats) = plt.subplots(1, 2, figsize=(9.2, 3.25), layout="constrained",
                                     gridspec_kw={"width_ratios": [1.6, 1]})
-    labels = ["T1  Strict rosters", "T2  Capital and Ville", "T3  Causal replay", "T4  C11 parity"]
+    labels = ["T1  Strict rosters", "T2  Capital and Ville", "P1  Causal replay", "P2  C11 parity"]
     names = tuple(gate_results)
     y = np.arange(len(names))
     ax.barh(y, [gate_results[gate]["checks"] for gate in names],
             color="#006d77", alpha=.88, height=.55)
     ax.set(xscale="log", xlim=(4e3, 1.4 * max(row["checks"] for row in gate_results.values())),
-           xlabel="Audited checks", title="Theorem gates")
+           xlabel="Audited checks", title="Theorem & property gates")
     ax.set_yticks(y, labels)
     ax.invert_yaxis()
     ax.grid(axis="x", color="#e2e8ec", linewidth=.6)
@@ -697,7 +697,7 @@ def draw_figures(path, summary, frontier, gate_results):
         (f"{t4['total_bytes']} B", "persistent kernel state/mote"),
         (f"{t4['heap_symbols']}", "named heap symbols"),
         (f"{t4['parity_rows']:,}", "bit-exact C11 rows"),
-        (f"{gate_results['T3']['budget_windows']:,}", "T3 fixture windows"),
+        (f"{gate_results['T3']['budget_windows']:,}", "P1 fixture windows"),
     )):
         y_coord = .87 - i * .23
         stats.text(.0, y_coord, value, color="#006d77", fontweight="bold",
