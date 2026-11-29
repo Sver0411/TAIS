@@ -465,13 +465,13 @@ class EWGateway:
                  "last_bet_ms", "funded_bets", "suspect_opened_ms", "suspect_peak_tier",
                  "latched")
 
-    def __init__(self):
+    def __init__(self, *, bet_spacing_ms=BET_SPACING_MS):
         self.ring = []
         self.warmup = [None] * WARMUP_BUCKETS
         self.warmup_mC = None
         self.last_stamp = -1
         self.capital_q16 = 0
-        self.last_bet_ms = -BET_SPACING_MS
+        self.last_bet_ms = -bet_spacing_ms
         self.funded_bets = 0
         self.suspect_opened_ms = 0
         self.suspect_peak_tier = 0
@@ -574,12 +574,12 @@ def _latest(state, stamp, max_age):
     return None
 
 
-def _sep_history(states, peers, stamp, now, limits):
+def _sep_history(states, peers, stamp, now, limits, *, peel=True):
     max_age, max_span = limits
     history = []
     for j in peers:
         peer = states[j]
-        if peer.excluded(now) or len(peer.ring) < 2:
+        if (peel and peer.excluded(now)) or len(peer.ring) < 2:
             continue
         latest = _latest(peer, stamp, max_age)
         if latest is None:
@@ -616,7 +616,8 @@ def _anchors(ring, stamp):
 
 
 def ew_evaluate(states, roster, thresholds, gains, target, stamp, now, value, normal,
-                residuals=None, *, shadow=False):
+                residuals=None, *, shadow=False, peel=True, warmup_anchoring=True,
+                outside_fallback=True, bet_spacing_ms=BET_SPACING_MS):
     """Process a session-clock sample with the same serialized domain as C11.
 
     Calibration can observe residuals with a shadow ring that accepts every report.
@@ -633,12 +634,12 @@ def ew_evaluate(states, roster, thresholds, gains, target, stamp, now, value, no
         state.push(stamp, value, normal)
         return EWResult()
 
-    history = _sep_history(states, roster.sep, stamp, now, SEP_SLOPE_LIMITS)
-    panel_source = SlopePanel.STRICT
-    if len(history) < 3:
+    history = _sep_history(states, roster.sep, stamp, now, SEP_SLOPE_LIMITS, peel=peel)
+    panel_source = SlopePanel.STRICT if len(history) >= 3 else SlopePanel.NONE
+    if not panel_source and outside_fallback:
         footprint = {target, *roster.near[:4]}
         history = _sep_history(states, (j for j in range(len(states)) if j not in footprint),
-                               stamp, now, OUTSIDE_SLOPE_LIMITS)
+                               stamp, now, OUTSIDE_SLOPE_LIMITS, peel=peel)
         panel_source = SlopePanel.OUTSIDE if len(history) >= 3 else SlopePanel.NONE
     anchors = _anchors(state.ring, stamp) if panel_source else ()
     if shadow:
@@ -669,11 +670,11 @@ def ew_evaluate(states, roster, thresholds, gains, target, stamp, now, value, no
     warmup, pair = [], []
     for j, offset in zip(roster.near, roster.mu):
         peer = states[j]
-        if peer.excluded(now) or (sample := _latest(peer, stamp, 3_300_000)) is None:
+        if (peel and peer.excluded(now)) or (sample := _latest(peer, stamp, 3_300_000)) is None:
             continue
         tb, yb, _ = sample
         projected = yb + _trunc_q16(best_slope * (stamp - tb))
-        if state.warmup_mC is not None and peer.warmup_mC is not None:
+        if warmup_anchoring and state.warmup_mC is not None and peer.warmup_mC is not None:
             warmup.append(state.warmup_mC + projected - peer.warmup_mC)
             if len(warmup) == 5:
                 break
@@ -695,7 +696,7 @@ def ew_evaluate(states, roster, thresholds, gains, target, stamp, now, value, no
         return EWResult(Certificate.UNRESOLVED, physical, best_tier, len(history),
                         False, winner_at, best_slope, local_bin, panel_source)
 
-    bet = not state.latched and best_tier >= 0 and stamp - state.last_bet_ms >= BET_SPACING_MS
+    bet = not state.latched and best_tier >= 0 and stamp - state.last_bet_ms >= bet_spacing_ms
     if bet:
         state.bet(stamp, gains[best_tier])
     certificate = Certificate.UNRESOLVED

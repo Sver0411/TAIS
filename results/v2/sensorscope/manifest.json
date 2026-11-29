@@ -1,0 +1,542 @@
+{
+  "dataset": "EPFL SensorScope Grand-St-Bernard",
+  "git_branch": "dev/tais-v2",
+  "git_head": "8d5cd4307e7b25cd25c84d6458d73a5cea3847a1",
+  "python_executable": "/Users/mac/Documents/ChatGPT/AgriTwin-CPS/results/v2_validation/clean_env/bin/python",
+  "python_version": "3.11.15",
+  "numpy_version": "2.4.6",
+  "prefix_dates": [
+    "2007-09-26",
+    "2007-09-27",
+    "2007-09-28"
+  ],
+  "held_out_dates": [
+    "2007-09-29",
+    "2007-09-30",
+    "2007-10-01",
+    "2007-10-02",
+    "2007-10-03",
+    "2007-10-04",
+    "2007-10-05",
+    "2007-10-06"
+  ],
+  "prefix_archive_sha256": "d15d2b4a7446c5b64cdd191f413fdb824bfbdd86c5f7a9e82816cc49aaf0f5f6",
+  "prefix_calibration_file_sha256": "67c78f9ef41dae9b8093274de9c3b948e78eb4d17ea05542af4320c5a19e0308",
+  "held_out_archive_rows_sha256": "e23d381311f7ca6d822a25f1e0515d0f9ea613dd79b9d34244db31a9905f51d8",
+  "held_out_coverage": {
+    "2007-09-29": {
+      "valid_24h_observations": 13676,
+      "invalid_24h_temperatures": 12,
+      "session_observations": 1704,
+      "session_observed_stations": 19,
+      "session_samples_by_station": {
+        "2": 90,
+        "3": 90,
+        "4": 90,
+        "5": 90,
+        "7": 90,
+        "8": 90,
+        "9": 84,
+        "10": 90,
+        "11": 0,
+        "12": 90,
+        "13": 90,
+        "14": 90,
+        "15": 90,
+        "17": 90,
+        "20": 90,
+        "25": 90,
+        "28": 90,
+        "29": 90,
+        "31": 90,
+        "32": 90
+      }
+    },
+    "2007-09-30": {
+      "valid_24h_observations": 13604,
+      "invalid_24h_temperatures": 35,
+      "session_observations": 1707,
+      "session_observed_stations": 19,
+      "session_samples_by_station": {
+        "2": 90,
+        "3": 90,
+        "4": 90,
+        "5": 90,
+        "7": 90,
+        "8": 90,
+        "9": 87,
+        "10": 90,
+        "11": 0,
+        "12": 90,
+        "13": 90,
+        "14": 90,
+        "15": 90,
+        "17": 90,
+        "20": 90,
+        "25": 90,
+        "28": 90,
+        "29": 90,
+        "31": 90,
+        "32": 90
+      }
+    },
+    "2007-10-01": {
+      "valid_24h_observations": 13590,
+      "invalid_24h_temperatures": 96,
+      "session_observations": 1710,
+      "session_observed_stations": 19,
+      "session_samples_by_station": {
+        "2": 90,
+        "3": 90,
+        "4": 90,
+        "5": 90,
+        "7": 90,
+        "8": 90,
+        "9": 90,
+        "10": 90,
+        "11": 0,
+        "12": 90,
+        "13": 90,
+        "14": 90,
+        "15": 90,
+        "17": 90,
+        "20": 90,
+        "25": 90,
+        "28": 90,
+        "29": 90,
+        "31": 90,
+        "32": 90
+      }
+    },
+    "2007-10-02": {
+      "valid_24h_observations": 13437,
+      "invalid_24h_temperatures": 108,
+      "session_observations": 1634,
+      "session_observed_stations": 19,
+      "session_samples_by_station": {
+        "2": 90,
+        "3": 90,
+        "4": 90,
+        "5": 90,
+        "7": 90,
+        "8": 90,
+        "9": 90,
+        "10": 90,
+        "11": 0,
+        "12": 90,
+        "13": 90,
+        "14": 90,
+        "15": 90,
+        "17": 90,
+        "20": 90,
+        "25": 77,
+        "28": 79,
+        "29": 75,
+        "31": 74,
+        "32": 69
+      }
+    },
+    "2007-10-03": {
+      "valid_24h_observations": 13795,
+      "invalid_24h_temperatures": 83,
+      "session_observations": 1684,
+      "session_observed_stations": 20,
+      "session_samples_by_station": {
+        "2": 88,
+        "3": 90,
+        "4": 90,
+        "5": 90,
+        "7": 90,
+        "8": 90,
+        "9": 90,
+        "10": 90,
+        "11": 90,
+        "12": 90,
+        "13": 90,
+        "14": 90,
+        "15": 90,
+        "17": 90,
+        "20": 90,
+        "25": 66,
+        "28": 71,
+        "29": 66,
+        "31": 64,
+        "32": 69
+      }
+    },
+    "2007-10-04": {
+      "valid_24h_observations": 14233,
+      "invalid_24h_temperatures": 154,
+      "session_observations": 1796,
+      "session_observed_stations": 20,
+      "session_samples_by_station": {
+        "2": 86,
+        "3": 90,
+        "4": 90,
+        "5": 90,
+        "7": 90,
+        "8": 90,
+        "9": 90,
+        "10": 90,
+        "11": 90,
+        "12": 90,
+        "13": 90,
+        "14": 90,
+        "15": 90,
+        "17": 90,
+        "20": 90,
+        "25": 90,
+        "28": 90,
+        "29": 90,
+        "31": 90,
+        "32": 90
+      }
+    },
+    "2007-10-05": {
+      "valid_24h_observations": 14319,
+      "invalid_24h_temperatures": 0,
+      "session_observations": 1800,
+      "session_observed_stations": 20,
+      "session_samples_by_station": {
+        "2": 90,
+        "3": 90,
+        "4": 90,
+        "5": 90,
+        "7": 90,
+        "8": 90,
+        "9": 90,
+        "10": 90,
+        "11": 90,
+        "12": 90,
+        "13": 90,
+        "14": 90,
+        "15": 90,
+        "17": 90,
+        "20": 90,
+        "25": 90,
+        "28": 90,
+        "29": 90,
+        "31": 90,
+        "32": 90
+      }
+    },
+    "2007-10-06": {
+      "valid_24h_observations": 13456,
+      "invalid_24h_temperatures": 8,
+      "session_observations": 1674,
+      "session_observed_stations": 19,
+      "session_samples_by_station": {
+        "2": 0,
+        "3": 90,
+        "4": 90,
+        "5": 90,
+        "7": 90,
+        "8": 90,
+        "9": 55,
+        "10": 90,
+        "11": 90,
+        "12": 90,
+        "13": 90,
+        "14": 90,
+        "15": 90,
+        "17": 90,
+        "20": 90,
+        "25": 90,
+        "28": 90,
+        "29": 89,
+        "31": 90,
+        "32": 90
+      }
+    }
+  },
+  "session_clock": {
+    "start_ms_of_day": 32400000,
+    "length_ms": 10800000,
+    "warmup_ms": 3600000,
+    "scoring_ms": 7200000,
+    "assessment_window_ms": 600000,
+    "deadline_ms": 900000
+  },
+  "gain_status": "diagnostic",
+  "cohort_size": 3,
+  "station_ids": [
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    17,
+    20,
+    25,
+    28,
+    29,
+    31,
+    32
+  ],
+  "excluded_station_ids": [
+    6,
+    18,
+    19
+  ],
+  "scenarios": [
+    "clean_background",
+    "single_drift",
+    "cohort_multi_drift",
+    "common_env_ramp",
+    "drift_plus_event",
+    "corrupted_ref_stress"
+  ],
+  "policies": [
+    "Witness-Sched",
+    "Passive-Witness",
+    "Whittle-AoI",
+    "Correlated-AoI",
+    "Spatial-Kalman-Active",
+    "Dynamic-PCA",
+    "Adaptive-Conformal-AgeBlind",
+    "Oracle-Dense-Ref"
+  ],
+  "medium_budget": {
+    "name": "medium",
+    "tx": 12,
+    "bytes": 216,
+    "aux_us": 365400,
+    "window_ms": 300000
+  },
+  "oracle_dense_reference": "Lossless causal raw reception without radio transmissions or caps",
+  "trace_profiles": [
+    {
+      "hardware_seed": 31,
+      "id": "uniform_budget_burst_sample_20_seed31",
+      "regime": "e220_burst_20",
+      "attempts": 126,
+      "mean_ack_rtt_ms": 743.095,
+      "hardware_log_sha256": "19eec9831a947fe695a967cc9a4d17b1d6be8dfba4d3dd25b8c819f362fd2d1b"
+    },
+    {
+      "hardware_seed": 31,
+      "id": "uniform_budget_burst_sample_30_seed31",
+      "regime": "e220_burst_30",
+      "attempts": 137,
+      "mean_ack_rtt_ms": 743.112,
+      "hardware_log_sha256": "2c53e556d9cf47840e57015295f425e510185e6a78659d1fcc28bdd0784407cc"
+    },
+    {
+      "hardware_seed": 31,
+      "id": "uniform_budget_random_copy_20_seed31",
+      "regime": "e220_random_20",
+      "attempts": 144,
+      "mean_ack_rtt_ms": 743.137,
+      "hardware_log_sha256": "3f42f7e46d98d7d60b0d0c0186676d02f6e555964957a6247e277188b5cad792"
+    },
+    {
+      "hardware_seed": 31,
+      "id": "uniform_budget_random_copy_30_seed31",
+      "regime": "e220_random_30",
+      "attempts": 147,
+      "mean_ack_rtt_ms": 743.13,
+      "hardware_log_sha256": "1ec53e8d58d00dbaf3cfed3d245fb9b91093c85b3c930f7613495acdc3a16778"
+    },
+    {
+      "hardware_seed": 32,
+      "id": "uniform_budget_burst_sample_20_seed32",
+      "regime": "e220_burst_20",
+      "attempts": 137,
+      "mean_ack_rtt_ms": 743.141,
+      "hardware_log_sha256": "818a438a1f774a8f4f415ac37823f3d28bb72fe4799aa903ae0693d827669fd4"
+    },
+    {
+      "hardware_seed": 32,
+      "id": "uniform_budget_burst_sample_30_seed32",
+      "regime": "e220_burst_30",
+      "attempts": 142,
+      "mean_ack_rtt_ms": 743.119,
+      "hardware_log_sha256": "f5011ddf382004108af9950c472967789b22f7d3b00f6da7894ddf328b94e7f5"
+    },
+    {
+      "hardware_seed": 32,
+      "id": "uniform_budget_random_copy_20_seed32",
+      "regime": "e220_random_20",
+      "attempts": 142,
+      "mean_ack_rtt_ms": 743.16,
+      "hardware_log_sha256": "5939d22ceb3141a6968b3b79f85c71d3d219ccaf7ba218682a75880ad1cfd441"
+    },
+    {
+      "hardware_seed": 32,
+      "id": "uniform_budget_random_copy_30_seed32",
+      "regime": "e220_random_30",
+      "attempts": 140,
+      "mean_ack_rtt_ms": 743.122,
+      "hardware_log_sha256": "1911b4c8ad35a8d263c1bb14fb566dafdacbf94b70af2f690a653548a6dc3ee1"
+    },
+    {
+      "hardware_seed": 33,
+      "id": "uniform_budget_burst_sample_20_seed33",
+      "regime": "e220_burst_20",
+      "attempts": 132,
+      "mean_ack_rtt_ms": 743.102,
+      "hardware_log_sha256": "c52da799c0e9f8df2855c7b75a8f42eaa508552361020d0bc5301cb4211e10a1"
+    },
+    {
+      "hardware_seed": 33,
+      "id": "uniform_budget_burst_sample_30_seed33",
+      "regime": "e220_burst_30",
+      "attempts": 129,
+      "mean_ack_rtt_ms": 743.119,
+      "hardware_log_sha256": "f87670a3686bf77eed76b91f13ad5c7b2ad01548958a67441269b614d34987a8"
+    },
+    {
+      "hardware_seed": 33,
+      "id": "uniform_budget_random_copy_20_seed33",
+      "regime": "e220_random_20",
+      "attempts": 143,
+      "mean_ack_rtt_ms": 743.146,
+      "hardware_log_sha256": "fb32c60aa2bd004b1d30300cbb0ae427029cc65b38d0113fc812fef20ab05b68"
+    },
+    {
+      "hardware_seed": 33,
+      "id": "uniform_budget_random_copy_30_seed33",
+      "regime": "e220_random_30",
+      "attempts": 145,
+      "mean_ack_rtt_ms": 743.121,
+      "hardware_log_sha256": "7c183389c3dbedfc414e598e18445f136a2df10950810fa55be15a3abce20c88"
+    },
+    {
+      "hardware_seed": 34,
+      "id": "uniform_budget_burst_sample_20_seed34",
+      "regime": "e220_burst_20",
+      "attempts": 136,
+      "mean_ack_rtt_ms": 743.125,
+      "hardware_log_sha256": "863fa5d637f55e14d6ff0d074a6026873d08f741bfc8585df591556cf2efe65e"
+    },
+    {
+      "hardware_seed": 34,
+      "id": "uniform_budget_burst_sample_30_seed34",
+      "regime": "e220_burst_30",
+      "attempts": 141,
+      "mean_ack_rtt_ms": 743.057,
+      "hardware_log_sha256": "09c04c44daac6e207ad605ccf5b6d6c25275c99c2acc12ba2a4c7263ad5e2aa0"
+    },
+    {
+      "hardware_seed": 34,
+      "id": "uniform_budget_random_copy_20_seed34",
+      "regime": "e220_random_20",
+      "attempts": 144,
+      "mean_ack_rtt_ms": 743.204,
+      "hardware_log_sha256": "46ebadcb6c5f7c27a16a180bb20ee5a1e8c351a224c2cc23e1b45a6541434abd"
+    },
+    {
+      "hardware_seed": 34,
+      "id": "uniform_budget_random_copy_30_seed34",
+      "regime": "e220_random_30",
+      "attempts": 147,
+      "mean_ack_rtt_ms": 743.175,
+      "hardware_log_sha256": "e9dd383d1e85c5d05324ee584f9d4b9a12ec56cd8d17291f60b15e44b19f15fa"
+    },
+    {
+      "hardware_seed": 35,
+      "id": "uniform_budget_burst_sample_20_seed35",
+      "regime": "e220_burst_20",
+      "attempts": 134,
+      "mean_ack_rtt_ms": 743.143,
+      "hardware_log_sha256": "8f1cb90d467ffe9dc3a8183035f56b4282e513ee2e64ff2eeda30af1a44e72a7"
+    },
+    {
+      "hardware_seed": 35,
+      "id": "uniform_budget_burst_sample_30_seed35",
+      "regime": "e220_burst_30",
+      "attempts": 141,
+      "mean_ack_rtt_ms": 743.168,
+      "hardware_log_sha256": "cbfc9accc84888b6a1c1088019decf579d8cf5215d8c672f28237abfe4aa026c"
+    },
+    {
+      "hardware_seed": 35,
+      "id": "uniform_budget_random_copy_20_seed35",
+      "regime": "e220_random_20",
+      "attempts": 148,
+      "mean_ack_rtt_ms": 743.174,
+      "hardware_log_sha256": "6583dc3674e344bdd1329474b80544010033a6093f0a40515e8654104e722d94"
+    },
+    {
+      "hardware_seed": 35,
+      "id": "uniform_budget_random_copy_30_seed35",
+      "regime": "e220_random_30",
+      "attempts": 148,
+      "mean_ack_rtt_ms": 743.166,
+      "hardware_log_sha256": "b2910853f918c1528c1513552938c77057ad0207783fafeee21a3b9fb9655dd4"
+    },
+    {
+      "hardware_seed": 36,
+      "id": "uniform_budget_burst_sample_20_seed36",
+      "regime": "e220_burst_20",
+      "attempts": 134,
+      "mean_ack_rtt_ms": 743.199,
+      "hardware_log_sha256": "ce2070995d5b33032703dcded33aa180b43924b4761c160e7843b1088b80c65e"
+    },
+    {
+      "hardware_seed": 36,
+      "id": "uniform_budget_burst_sample_30_seed36",
+      "regime": "e220_burst_30",
+      "attempts": 145,
+      "mean_ack_rtt_ms": 743.135,
+      "hardware_log_sha256": "39c70c8d4b6f8733d7e0b14bffcc42bb9978ce485a32d826408812f58ccfba94"
+    },
+    {
+      "hardware_seed": 36,
+      "id": "uniform_budget_random_copy_20_seed36",
+      "regime": "e220_random_20",
+      "attempts": 134,
+      "mean_ack_rtt_ms": 743.138,
+      "hardware_log_sha256": "a4e4425cc14364c69a7f34d567eb1ee8f4df39b5ecad1eb7304b0c2beba0eb5a"
+    },
+    {
+      "hardware_seed": 36,
+      "id": "uniform_budget_random_copy_30_seed36",
+      "regime": "e220_random_30",
+      "attempts": 143,
+      "mean_ack_rtt_ms": 743.147,
+      "hardware_log_sha256": "1b1c1aea2406268183e30c7e6afc0e62ba02cd23a689ec2ea27c31376a98af79"
+    }
+  ],
+  "runs_per_scenario_policy": 192,
+  "run_rows": 9216,
+  "summary_rows": 48,
+  "paired_effect_rows": 174,
+  "paired_bootstrap_draws": 5000,
+  "equal_cap_audit": {
+    "budgeted_runs": 8064,
+    "independently_audited_runs": 8064,
+    "independently_audited_windows": 290304,
+    "runs_with_budget_violations": 0,
+    "budget_violations": 0,
+    "maximum_window_tx": 12,
+    "maximum_window_bytes": 216,
+    "maximum_window_aux_us": 365400,
+    "passed": true
+  },
+  "source_sha256": {
+    "scripts/run_v2_sensorscope.py": "68b19f0388387c5ff7e24c2d557c19f34224bdb9f4db3bea07fff76fcbe5c14e",
+    "scripts/benchmark_v2_reporting.py": "268b24cc0a62397ccd6476594ee271f7797a42522bdf32e7b52618856f0539b0",
+    "configs/e220_hardware_traces.json": "efa55670e6ee6b7ade6de29c25117ddd90db7a4ede93c75051660a9c21f5227d",
+    "data/raw/sensorscope_stbernard/station_gsb_XY.txt": "c4c3d4744e086ea86c22d855a4523d6cb5e295af02757eba8724c6e341d61d2e",
+    "src/tais/witness/core.py": "24e7101e6a8612efe44b46bae5fcb364e90f4e7f7fd0d831e57dd7765357df84",
+    "src/tais/witness/replay.py": "115d4a7330f2ac4945969e70fe6521edcf90b2d0752ba24548b5ebda3bd99d0c",
+    "src/tais/witness/baselines.py": "7be475ee7fd9fb2ceeccd7070a68a2941b0dd28996134f0a9b2a1cc7cb23efc0",
+    "src/tais/closed_loop/trace_link.py": "9b39edfe812b7504c7670bebbadc807e5b7ff924e859ae511cf1f4727f1366b0"
+  },
+  "output_sha256": {
+    "sensorscope_calibration.json": "2324d8a1b01011bb9b8167f4e7d609aa131185f00ee5bdd462614eddc1add0c8",
+    "sensorscope_runs.csv": "9448bf6df4cadf12e3c75da030c82feb1815076bdac7ed0204e3817a9a6af479",
+    "sensorscope_summary.csv": "b553f129376ebf1601aada9f22107163d19665dbd4c2aece4eee6a4b4694408e",
+    "sensorscope_paired_effects.csv": "308f7ae942acd56261671c7efc56f18b5581e3f197020645384b6380b7a04e55",
+    "SENSORSCOPE_SUMMARY.md": "559555c9dc1772f15d237233a3782c05e0119eb763ffdc459dacd37adecf4622"
+  }
+}

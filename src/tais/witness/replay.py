@@ -373,19 +373,27 @@ class Report:
 
 class Replay:
     def __init__(self, method, raw, distances, models, truth, profile, budget,
-                 point, pair_key, triggers, keep_packets=True, *, calibration=None, shadow=False, residuals=None):
+                 point, pair_key, triggers, keep_packets=True, *, calibration=None,
+                 shadow=False, residuals=None, peel=True, warmup_anchoring=True,
+                 outside_fallback=True, tier2_preemption=True, bet_spacing_ms=BET_SPACING_MS,
+                 grant_cooldown_ms=GRANT_COOLDOWN_MS):
         self.method, self.raw, self.models = method, raw, models
         self.profile, self.budget = profile, budget
         self.n = len(raw)
         self.keep_packets = keep_packets
         self.ledger = Ledger(budget)
         self.neighbors = np.argsort(distances, axis=1)[:, 1:].tolist()
+        self.bet_spacing_ms = bet_spacing_ms
+        self.grant_cooldown_ms = grant_cooldown_ms
+        self.tier2_preemption = tier2_preemption
+        self.witness_options = dict(peel=peel, warmup_anchoring=warmup_anchoring,
+                                    outside_fallback=outside_fallback, bet_spacing_ms=bet_spacing_ms)
         self.witness_states = None
         if method in b.WITNESS_POLICIES:
             if calibration is None:
                 raise ValueError("The shared witness decoder requires a prefix calibration")
             self.rosters, self.thresholds, self.gains = calibration
-            self.witness_states = [EWGateway() for _ in raw]
+            self.witness_states = [EWGateway(bet_spacing_ms=bet_spacing_ms) for _ in raw]
         self.shadow, self.residuals = shadow, residuals
         self.confirmation_grants = {}
         self.suspects = set()
@@ -586,6 +594,8 @@ class Replay:
             report = None
         if self.method == b.WITNESS and self.suspects:
             mote, targets = self.schedule_witness(offered)
+            if not self.tier2_preemption and report and report.trigger and not report.grant:
+                mote = None
             if mote is not None and self.ledger.admits(now, "grant", self.rtt):
                 self.send_grant(mote, targets)
                 report = None
@@ -719,8 +729,8 @@ class Replay:
             peak = state.suspect_peak_tier
             if (state.latched or peak < minimum_tier or mote in self.granted_motes or mote in self.awaiting
                     or self.confirmation_grants.get(mote, 0) >= (3 if peak == 2 else 1)
-                    or now - state.last_bet_ms < BET_SPACING_MS
-                    or now - self.last_grant[mote] < GRANT_COOLDOWN_MS):
+                    or now - state.last_bet_ms < self.bet_spacing_ms
+                    or now - self.last_grant[mote] < self.grant_cooldown_ms):
                 continue
             success = Q16 - (3 * self.online_loss_q16 + self.mote_loss_q16[mote]) // 4
             score = (10 * peak * Q16 + state.capital_q16) * success // Q16
@@ -751,7 +761,7 @@ class Replay:
                        and self.now - state.suspect_opened_ms <= PEEL_MS)
         result = ew_evaluate(self.witness_states, self.rosters[i], self.thresholds,
                              self.gains, i, stamp, self.now, value,
-                             normal, self.residuals, shadow=self.shadow)
+                             normal, self.residuals, shadow=self.shadow, **self.witness_options)
         if self.method == b.WITNESS:
             if not state.suspect_peak_tier or state.latched:
                 self.suspects.discard(i)

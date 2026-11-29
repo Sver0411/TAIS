@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "branch": "dev/tais-v2",
+  "base_commit": "8d5cd4307e7b25cd25c84d6458d73a5cea3847a1",
+  "held_out_dates": [
+    "2004-03-02",
+    "2004-03-03",
+    "2004-03-04",
+    "2004-03-05",
+    "2004-03-06",
+    "2004-03-07",
+    "2004-03-08",
+    "2004-03-09"
+  ],
+  "traces_per_date": 24,
+  "runs_per_scenario_arm": 192,
+  "budgets": [
+    {
+      "name": "tight",
+      "tx": 12,
+      "bytes": 216,
+      "aux_us": 365400
+    },
+    {
+      "name": "medium",
+      "tx": 24,
+      "bytes": 432,
+      "aux_us": 730800
+    }
+  ],
+  "budget_window_ms": 300000,
+  "python": "/Users/mac/Documents/ChatGPT/AgriTwin-CPS/results/v2_validation/clean_env/bin/python",
+  "workers": 8,
+  "prefix_archive_sha256": "9907cc05d1c5fa1ffa1fee350f751cf60d90e1699f7f78aaacc6a73bf0eb0f7f",
+  "raw_archive_sha256": "d99288c8f406ca6604d359ceaa0d8adfffa79e7095061a1e27dc4399f48c7225",
+  "source_sha256": {
+    "scripts/run_v2_extensions.py": "79014f0062128911ddd20b26f00f9232e7e1b2a3a4c67b2e81053fe1137f8238",
+    "src/tais/witness/core.py": "24e7101e6a8612efe44b46bae5fcb364e90f4e7f7fd0d831e57dd7765357df84",
+    "src/tais/witness/replay.py": "115d4a7330f2ac4945969e70fe6521edcf90b2d0752ba24548b5ebda3bd99d0c",
+    "src/tais/witness/baselines.py": "7be475ee7fd9fb2ceeccd7070a68a2941b0dd28996134f0a9b2a1cc7cb23efc0",
+    "src/tais/witness/c11/bench_witness.c": "aad52329ce726c1dee667ab17aca1230120e3a82187988942eaca152a1aac6ba",
+    "src/tais/witness/c11/witness.c": "c8789468840c8916c9c2eeb521154d93539f8151f4c527006a15bc399dea9e70",
+    "src/tais/witness/c11/witness.h": "62ff2fc934bb911f5e2e782612281914e2b4a7cf17f5c3b6d4e51a5e222667de"
+  },
+  "protected_inputs_sha256": {
+    "results/v2/benchmark/TABLES_AND_SUMMARY.md": "47d9b298ad3f218e232527c1c7c762e43789b32763b0f37a35b805f6ebe18061",
+    "results/v2/benchmark/blind_confirmatory.csv": "6fc6a18b022a459fb761be35882ee241394aac4c2d843ad9b1e88e1378f0b4eb",
+    "results/v2/benchmark/budget_frontier.csv": "d970abbbeae1ab93ac67bacb473eac0832ee559a193c140667e15ed8e38dd150",
+    "results/v2/benchmark/frozen_protocol.json": "ca8a0dcd0bbeafd712153d1cc6298035d1fa3d1f280733986a1999e9f22243e8",
+    "results/v2/benchmark/manifest.json": "2ac67bb8ed205fb8db9266f9bf4880b9e555b86826c6a9c25b8b3c405beaeae2",
+    "results/v2/benchmark/paired_effects.csv": "9aee527f86fae50f99203fa01dd74b9f907935c6a0d7bd2cd149f274cacd2b3d",
+    "results/v2/benchmark/runs.csv": "c41895d5e1c344ebfc4bf7ac964857edcaea4775f2f9e166b918354de68bbadc",
+    "results/v2/benchmark/summary.csv": "aac9a3d3974d2effbe4c19fbaed077a31fdfa17eea644000b1b974fd9d82b3ae",
+    "results/v2/feasibility/phase3_calibration.json": "559fe4b58566ce19a5a8013df98a9a75c3543c63086f105813ee01a455176658",
+    "results/v2/feasibility/phase3_prefix_radio_checks.csv": "8bdb9d6dab35dd46df7e6a88ee15c07c3fb86b20a0a6dad48974fc0493d5b79b",
+    "results/v2/feasibility/phase3_prefix_sanity.md": "7953f5db828384a403e79a6d75427c3203e3f52322ed68374ccd07b24448334e",
+    "results/v2/feasibility/phase3_prefix_sanity_runs.csv": "baaa5be481cab219deebf38d727543850ee5fdafb19f5fcfe3ec6086a8010308",
+    "results/v2/feasibility/prefix_feasibility.csv": "64bd54b057604e5424041d28f623f847b59523383b62b1c516dbcac3a4dfb4d1",
+    "results/v2/feasibility/prefix_feasibility.json": "a935d39897966541e415f9fe0d8b996da6325198c1a3f354671f4b572b95a84c",
+    "results/v2/gates/gate_t1.csv": "b0f85161a08cf37ef0f49ed51fedefdb78bcae2d402c7e636ca20cdeae3a6519",
+    "results/v2/gates/gate_t1_identifiability.csv": "3055983c00a38d502c1148692f8ad46f44ea9bb5708afd2ff1ee273f2e4923f4",
+    "results/v2/gates/gate_t2.csv": "dfe56f80009254c954ad9d396294cfd35efafa8cab299872f1291e0db3bc32d1",
+    "results/v2/gates/gate_t2_multicover.csv": "a481587b5e16e20e23b969533b151b1135c05e519107fe138342a32962d7bf0d",
+    "results/v2/gates/gate_t3.csv": "cdcae33a80c3a834e89a8a8e4f4e9f0725e2628e862659f11815d86a394b6581",
+    "results/v2/gates/gate_t3_audit_risk.csv": "30cab04063f1a50d8a00503244048526c17bf910dffa0f52fb6474e9fbf4317b",
+    "results/v2/gates/gate_t4.csv": "65cf21ee31e6e04af93d6c5d47c03a9662b621dc86109f291cddc22e34427f83",
+    "results/v2/gates/gate_t4_c11_parity_budget.csv": "e685a324207148a694ce2be0f7995305eac69d210d978535352355ded6cb5552"
+  },
+  "frozen_control_verification": {
+    "exact_per_run_rows": 4416,
+    "exact_summary_rows": 23,
+    "controls": [
+      "Witness-Sched Medium and Tight on six scenarios",
+      "Passive-Witness Medium on six scenarios",
+      "Spatial-Kalman-Active Medium on five scenarios"
+    ]
+  },
+  "radio_audit": {
+    "method": "Replay ledger assertions plus per-packet reconstruction of occupancy, TX, bytes, auxiliary airtime, trace offsets, ACKs, retries and grant lineage. Rejected admissions are counted separately from violations. An audit failure aborts the suite.",
+    "held_out_runs": 20352,
+    "prefix_calibration_runs": 24,
+    "held_out_unique_runs_by_budget": {
+      "medium": 18048,
+      "tight": 2304
+    },
+    "budget_violations": 0
+  },
+  "fault_taxonomy": {
+    "all_taxonomy_scenarios_use_original_raw_sample_timestamps": true,
+    "seeding": "The first three frozen single-drift PRNG draws set the preferred target, nominal fault start and polarity. The start is 75\u201385 minutes into the session.",
+    "step_and_drift_duration_min": 45,
+    "step_material_onset": "Nominal fault start, where the injected bias steps to \u00b13500 mC.",
+    "drift_material_onset": "First millisecond when the integer 10-minute injected linear drift reaches an absolute bias of 2500 mC. The 2000 mC condition has empty fault truth.",
+    "stuck_at_ramp": {
+      "ramp_mC_west_to_east": [
+        2600,
+        3000
+      ],
+      "ramp_rise_min": 50,
+      "ramp_hold_min": 15,
+      "ramp_fade_min": 50,
+      "travel_min": 7,
+      "freeze_at": "Local ramp start, at the last pre-ramp reading, through the session end.",
+      "materiality_mC": 2200,
+      "material_onset": "First raw sample at/after freeze with absolute difference >=2200 mC between the frozen reading and the original reading plus traveling ramp.",
+      "preferred_target_rule": "Use the seeded target if the crossing occurs before the ramp hold ends and allows a full 15-minute deadline. Otherwise select the closest eligible mote by map distance and then mote ID.",
+      "date_seed_pairs": 48,
+      "substituted_date_seed_pairs": 6,
+      "material_date_seed_pairs": 48,
+      "min_peak_counterfactual_error_mC": 2202,
+      "actual_onset_ms_range": [
+        4826288,
+        8153667
+      ]
+    },
+    "intermittent_spike_5000": {
+      "nominal_minutes": [
+        75,
+        95,
+        115
+      ],
+      "sample_selection": "First original sample at or after each nominal time; one sample per spike; same seeded polarity for a given date/seed pair. If the seeded target has no sample within two minutes of any nominal time, select the closest eligible mote by map distance and then mote ID.",
+      "date_seed_pairs": 48,
+      "substituted_date_seed_pairs": 18,
+      "maximum_observed_delay_ms": 93439,
+      "persistent_fault_truth": {},
+      "false_latch_definition": "Fraction of all 192 runs in which the healthy spiked target first receives a FAULT certificate during scoring. Only witness-family policies latch internally. The target FAULT session rate covers all policies."
+    }
+  },
+  "robust_kalman": {
+    "huber_k_sigma": 2.5,
+    "covariance_forgetting_factor_per_10min": 0.98,
+    "prefix_nearest_rank_quantile": 0.99,
+    "prefix_score_count": 4754,
+    "prefix_calibration_standardized_threshold": 7.65027772921171,
+    "prefix_collection_threshold": 2.1,
+    "absolute_bias_floor_mC": 900,
+    "prefix_calibration_runs": 24,
+    "prefix_budget_violations": 0,
+    "prefix_dates": [
+      "2004-02-28",
+      "2004-02-29",
+      "2004-03-01"
+    ],
+    "prefix_scenarios": [
+      "clean_background",
+      "common_env_ramp"
+    ],
+    "prefix_hardware_seed": 31
+  },
+  "metric_definitions": {
+    "pooled_recall": "Total timely fault hits / total materially faulty mote sessions.",
+    "corrupt_recall": "Recall pooled over the primary drifting and corrupted reference motes.",
+    "censored_latency_min": "Per-material-fault mean over detection latency and 15 minutes for misses.",
+    "clean_false_fault": "Clean false-fault mote-windows / clean healthy mote-windows.",
+    "clean_session_risk": "Healthy motes with at least one issued FAULT / healthy mote sessions.",
+    "ramp_false_fault": "Frozen headline metric: healthy motes receiving FAULT during the event divided by healthy event mote sessions. The window rate is also emitted.",
+    "slope_percentages": "Percent of scored witness samples. Slope coverage sums the strict and outside panel shares. Local-only requires NEAR-9 without a slope panel.",
+    "missing_values": "Blank CSV cells indicate undefined or inapplicable metrics."
+  },
+  "artifact_sha256": {
+    "ablation_medium.csv": "4ea248a883d6489e51710f45e7a5ddac4a9797c00bc51e886955385ce32af817",
+    "ablation_tight_fallback.csv": "db4e03f919bc1aa916601b3729b17c0808a5a780350a9d6e80f93bc7ddd5ac4b",
+    "multifault_medium.csv": "4fa6fae523b04028ce68d4e871d8d0f0a304a9f3e2cc7113791516f8f95fc1be",
+    "bet_spacing_sensitivity.csv": "0cdaa4620c6bd6ca70eac3c4807eb1843e0bdf159deebb167fc3a269b783a1d2",
+    "robust_kalman_check.csv": "077a2a5cbef6074474a4988e9601ada30582d2a5b655f56dc3f4ad4209733fb4",
+    "esp32s3_profile.json": "464eb6f42f00adf42b9a5b3afdca9a422413229d17aa07c4b4ecfa5b41765378",
+    "EXTENSIONS_SUMMARY.md": "b328cc7f8415e50947124f8c9109317f63dd687465c6b497d9a06f3a45039dbe"
+  }
+}

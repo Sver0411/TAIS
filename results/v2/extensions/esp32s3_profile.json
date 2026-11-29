@@ -1,0 +1,172 @@
+{
+  "target": "ESP32-S3 Xtensa LX7",
+  "compiler": "/Users/mac/.platformio/packages/toolchain-xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc",
+  "compiler_version": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20241119) 14.2.0",
+  "compiler_flags": [
+    "-std=c11",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-mlongcalls",
+    "-fstack-usage"
+  ],
+  "elf_class": "ELF32",
+  "elf_machine": "Xtensa",
+  "pointer_bytes": 4,
+  "size_t_bytes": 4,
+  "abi_struct_sizes_bytes": {
+    "ew_config_t": 52,
+    "ew_gateway_t": 108,
+    "ew_roster_t": 34,
+    "tais_witness_node_t": 208
+  },
+  "object_section_sizes_bytes": {
+    ".literal": 256,
+    ".text": 8264,
+    ".data": 0,
+    ".bss": 0,
+    ".rodata": 40,
+    ".comment": 48,
+    ".xtensa.info": 56,
+    ".xt.lit": 8,
+    ".xt.prop": 4632
+  },
+  "size_berkeley_totals_bytes": {
+    "text": 8560,
+    "data": 0,
+    "bss": 0
+  },
+  "function_stack_usage": {
+    "evaluate_bounds": {
+      "bytes": 48,
+      "qualifier": "static",
+      "line": 43
+    },
+    "ew_push": {
+      "bytes": 32,
+      "qualifier": "static",
+      "line": 404
+    },
+    "ew_median": {
+      "bytes": 32,
+      "qualifier": "static",
+      "line": 424
+    },
+    "ew_warmup": {
+      "bytes": 96,
+      "qualifier": "static",
+      "line": 438
+    },
+    "ew_history": {
+      "bytes": 48,
+      "qualifier": "static",
+      "line": 480
+    },
+    "ew_panel": {
+      "bytes": 192,
+      "qualifier": "static",
+      "line": 528
+    },
+    "tais_witness_is_eligible": {
+      "bytes": 48,
+      "qualifier": "static",
+      "line": 18
+    },
+    "tais_witness_interval_eval": {
+      "bytes": 160,
+      "qualifier": "static",
+      "line": 64
+    },
+    "tais_witness_quorum_eval": {
+      "bytes": 336,
+      "qualifier": "static",
+      "line": 110
+    },
+    "tais_witness_audit_upper_q16": {
+      "bytes": 32,
+      "qualifier": "static",
+      "line": 163
+    },
+    "tais_witness_init": {
+      "bytes": 32,
+      "qualifier": "static",
+      "line": 189
+    },
+    "tais_witness_tick": {
+      "bytes": 32,
+      "qualifier": "static",
+      "line": 198
+    },
+    "tais_witness_sample": {
+      "bytes": 32,
+      "qualifier": "static",
+      "line": 222
+    },
+    "tais_witness_grant": {
+      "bytes": 32,
+      "qualifier": "static",
+      "line": 250
+    },
+    "tais_witness_ready": {
+      "bytes": 32,
+      "qualifier": "static",
+      "line": 264
+    },
+    "tais_witness_admit": {
+      "bytes": 80,
+      "qualifier": "static",
+      "line": 275
+    },
+    "tais_witness_ack": {
+      "bytes": 32,
+      "qualifier": "static",
+      "line": 317
+    },
+    "ew_freeze_thresholds": {
+      "bytes": 32,
+      "qualifier": "static",
+      "line": 345
+    },
+    "ew_propose_gains": {
+      "bytes": 48,
+      "qualifier": "static",
+      "line": 360
+    },
+    "ew_evaluate": {
+      "bytes": 1328,
+      "qualifier": "static",
+      "line": 679
+    }
+  },
+  "heap_symbols": [],
+  "heap_symbol_count": 0,
+  "ew_evaluate_static_instruction_count": 1239,
+  "ew_evaluate_symbol_size_bytes": 3192,
+  "ew_evaluate_decoded_instruction_bytes": 3171,
+  "arm64_host_timing": {
+    "architecture": "arm64",
+    "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+    "flags": [
+      "-arch",
+      "arm64",
+      "-std=c11",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror"
+    ],
+    "timer": "clock_gettime(CLOCK_MONOTONIC)",
+    "method": "One interval per ew_evaluate call. Parsing and timing output are outside each interval. Includes clock instrumentation overhead. p99 uses nearest rank.",
+    "transitions": 27518,
+    "parity_verified_transitions": 27518,
+    "transition_command_stream_sha256": "cda0574ad3e8adfc9d84da44a6e36e124dc72cb017afdcd4e71c68fa89e190d8",
+    "total_ns": 8403000,
+    "mean_us_per_call": 0.30536376190130093,
+    "p99_us": 2.0,
+    "min_ns": 0,
+    "max_ns": 13000,
+    "observed_interval_granularity_ns": 1000,
+    "zero_duration_intervals": 20521
+  }
+}

@@ -269,15 +269,15 @@ def paired_table(macros, pairs):
     )
 
 
-def gate_table(macros, audit):
+def gate_table(macros, audit, esp32):
     gates = [read_csv(f"gates/gate_t{i}.csv") for i in range(1, 5)]
     summary = audit["theorem_gates"]
     rows = []
-    for i, (key, scope) in enumerate((
-        ("T1", "Map, medians, and boundary cases"),
-        ("T2", "Conditional gain and funding arithmetic"),
-        ("T3", "Causality and ledger fixtures"),
-        ("T4", "Integer transition and arithmetic parity"),
+    for i, (key, label_prefix, scope) in enumerate((
+        ("T1", "T1", "Footprint map, medians, boundaries"),
+        ("T2", "T2", "Ville gain and funding arithmetic"),
+        ("T3", "P1", "Causality and ledger fixtures"),
+        ("T4", "P2", "Integer C11 transition parity"),
     )):
         gate = gates[i]
         checks = sum(int(row.get("checks") or 0) for row in gate)
@@ -287,7 +287,7 @@ def gate_table(macros, audit):
         if (checks, windows, passed) != (recorded["checks"], recorded["budget_windows"], recorded["pass"]):
             raise ValueError(f"Manifest disagrees with {key}")
         checks_tex = define(macros, "Gate" + ("One", "Two", "Three", "Four")[i], count(checks))
-        rows.append((key + " " + scope, checks_tex, "Pass" if passed else "Fail"))
+        rows.append((label_prefix + " " + scope, checks_tex, "Pass" if passed else "Fail"))
     define(macros, "GateThreeWindows", count(summary["T3"]["budget_windows"]))
     define(macros, "GateFourWindows", count(summary["T4"]["budget_windows"]))
     trace = indexed(gates[3], "case")
@@ -295,23 +295,46 @@ def gate_table(macros, audit):
     resources = trace["strict_c11_bench_nm",]
     stack, panel = host_stack()
     define(macros, "PanelStack", count(panel))
+    esp_abi = esp32["abi_struct_sizes_bytes"]
+    esp_stack = esp32["function_stack_usage"]["ew_evaluate"]["bytes"]
+    esp_panel = esp32["function_stack_usage"]["ew_panel"]["bytes"]
+    esp_text = esp32["object_section_sizes_bytes"][".text"]
+    esp_total_text = esp32["size_berkeley_totals_bytes"]["text"]
+    esp_insns = esp32["ew_evaluate_static_instruction_count"]
+    arm_mean = esp32["arm64_host_timing"]["mean_us_per_call"]
+    arm_p99 = esp32["arm64_host_timing"]["p99_us"]
+    define(macros, "EspTextBytes", count(esp_text))
+    define(macros, "EspTotalTextBytes", count(esp_total_text))
+    define(macros, "EspStackBytes", count(esp_stack))
+    define(macros, "EspPanelStackBytes", count(esp_panel))
+    define(macros, "EspStaticInsns", count(esp_insns))
+    define(macros, "ArmMeanUs", f"{arm_mean:.3f}")
+    define(macros, "ArmPnnUs", f"{arm_p99:.2f}")
+    define(macros, "HostStack", count(stack))
+    if (esp_abi["tais_witness_node_t"], esp_abi["ew_gateway_t"], esp_abi["ew_roster_t"],
+            esp_abi["ew_config_t"]) != (208, 108, 34, 52):
+        raise ValueError("ESP32-S3 ABI sizes differ from expected 350 B/mote + 52 B")
     rows += [r"\midrule"]
     for label, name, value, unit in (
-        ("Sender state per mote", "SenderBytes", resources["sizeof_node_bytes"], "B"),
-        ("Gateway decoder state per mote", "GatewayBytes", resources["sizeof_gateway_bytes"], "B"),
-        ("Roster per mote", "RosterBytes", resources["sizeof_roster_bytes"], "B"),
-        ("Persistent kernel state per mote", "PersistentBytes", resources["sizeof_total_bytes"], "B"),
-        ("Shared configuration", "SharedBytes", resources["sizeof_shared_config_bytes"], "B"),
-        (r"Host \texttt{ew\_evaluate} stack frame", "HostStack", stack, "B"),
+        ("Sender / gateway / roster (32-bit Xtensa)", "PersistentBytes", resources["sizeof_total_bytes"], "B/mote"),
+        ("Shared frozen configuration", "SharedBytes", resources["sizeof_shared_config_bytes"], "B"),
+        ("ESP32-S3 Xtensa \\texttt{.text} (GCC 14.2)", "EspTextRow", esp_text, "B"),
+        ("ESP32-S3 \\texttt{ew\\_evaluate} stack / insns", "EspStackRow", esp_stack, rf"B ({count(esp_insns)} insns)"),
         ("Named heap allocator symbols", "HeapSymbols", resources["heap_symbols"], "symbols"),
+        ("ARM64 host timing (27,518 calls)", "ArmTimingRow", f"{arm_mean:.3f}", rf"$\mu$s (p99 {arm_p99:.1f})"),
     ):
-        rows.append((label, define(macros, name, count(value)), unit))
+        val = value if name == "ArmTimingRow" else count(value)
+        rows.append((label, define(macros, name, val), unit))
+    define(macros, "SenderBytes", count(resources["sizeof_node_bytes"]))
+    define(macros, "GatewayBytes", count(resources["sizeof_gateway_bytes"]))
+    define(macros, "RosterBytes", count(resources["sizeof_roster_bytes"]))
     return table(
-        "GatesTable", "tab:gates", "C11 Kernel Resources and T1--T4 Verification Gates",
-        ("Check or resource", "Count", "Status/unit"), rows,
-        r"T3 includes \GateThreeWindows{} charged fixture windows. T4 includes "
-        r"\DecoderParityRows{} decoder transitions. Host stack is the individual "
-        r"optimized function frame. Persistent state is the sum of the three per-mote rows.",
+        "GatesTable", "tab:gates", "Verification Gates and ESP32-S3 C11 Kernel Profile",
+        ("Gate or embedded resource", "Count", "Status / unit"), rows,
+        r"T1--T2 are mathematical theorem gates; P1--P2 are verified system properties "
+        r"(P1 covers \GateThreeWindows{} fixture windows; P2 covers \DecoderParityRows{} "
+        r"decoder transitions). Persistent per-mote state is \SenderBytes{}+\GatewayBytes{}+\RosterBytes{}=\PersistentBytes{}~B "
+        r"on both 32-bit Xtensa LX7 and 64-bit ARM64; ESP32-S3 \texttt{.data}=\texttt{.bss}=0~B, total text=\EspTotalTextBytes{}~B.",
         wide=False, columns="@{}lrl@{}",
     )
 
@@ -503,11 +526,219 @@ def replay_diagnostics(macros, manifest, summary, frontier, pairs):
         pct("Clean" + suffix + "Coverage", sum(int(r[key]) for r in wclean) / scored)
 
 
+def extension_tables(macros):
+    ext_manifest = json.loads((RESULTS / "extensions/manifest.json").read_text())
+    for name, expected in ext_manifest["artifact_sha256"].items():
+        if sha256((RESULTS / "extensions" / name).read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Extension checksum mismatch for {name}")
+    define(macros, "ExtAuditedRuns", count(ext_manifest["radio_audit"]["held_out_runs"]))
+
+    ab_med = indexed(read_csv("extensions/ablation_medium.csv"), "variant", "scenario")
+    ab_tight = indexed(read_csv("extensions/ablation_tight_fallback.csv"), "variant", "scenario")
+    rk = indexed(read_csv("extensions/robust_kalman_check.csv"), "variant", "scenario")
+    bet = indexed(read_csv("extensions/bet_spacing_sensitivity.csv"), "bet_spacing_ms")
+    mf = indexed(read_csv("extensions/multifault_medium.csv"), "scenario", "policy")
+
+    # Table IV: Ablations + Tight Fallback + Robust Kalman + Post-Hoc Bet Spacing
+    ab_rows = [r"\multicolumn{9}{@{}l}{\textit{Component ablations (Held-out Medium, 24 TX / 5 min)}} \\"]
+    for variant, short in (
+        ("Full (Witness-Sched)", "Full"),
+        ("w/o Outside-Footprint Fallback", "NoOutside"),
+        ("w/o Domino Peeling", "NoPeel"),
+        ("w/o Warmup Anchoring", "NoWarm"),
+        ("w/o Tier-2 Preemption", "NoPreempt"),
+        ("w/o Active Confirmation", "NoActive"),
+    ):
+        r = ab_med[variant, "pooled"]
+        cells = [
+            variant,
+            define(macros, f"Abl{short}Single", number(r["single_recall"], "%")),
+            define(macros, f"Abl{short}Cohort", number(r["cohort_recall"], "%")),
+            define(macros, f"Abl{short}Corrupt", number(r["corrupt_recall"], "%")),
+            define(macros, f"Abl{short}Pooled", number(r["pooled_recall"], "%")),
+            define(macros, f"Abl{short}CleanFF", number(r["clean_false_fault"], "%")),
+            define(macros, f"Abl{short}Risk", number(r["clean_session_risk"], "%")),
+            define(macros, f"Abl{short}Delay", number(r["censored_latency_min"], ".2f")),
+            define(macros, f"Abl{short}Slope", number(Decimal(r["slope_coverage_pct"]) / 100, "%")),
+        ]
+        if short == "Full":
+            cells = [rf"\textbf{{{c}}}" for c in cells]
+        ab_rows.append(cells)
+
+    ab_rows += [r"\midrule", r"\multicolumn{9}{@{}l}{\textit{Outside-footprint fallback impact at Tight budget (12 TX / 5 min)}} \\"]
+    for variant, short in (("Full (Witness-Sched)", "TightFull"), ("w/o Outside-Footprint Fallback", "TightNoOut")):
+        r = ab_tight[variant, "pooled"]
+        cells = [
+            variant + " (Tight)",
+            define(macros, f"Abl{short}Single", number(r["single_recall"], "%")),
+            define(macros, f"Abl{short}Cohort", number(r["cohort_recall"], "%")),
+            define(macros, f"Abl{short}Corrupt", number(r["corrupt_recall"], "%")),
+            define(macros, f"Abl{short}Pooled", number(r["pooled_recall"], "%")),
+            define(macros, f"Abl{short}CleanFF", number(r["clean_false_fault"], "%")),
+            define(macros, f"Abl{short}Risk", number(r["clean_session_risk"], "%")),
+            define(macros, f"Abl{short}Delay", number(r["censored_latency_min"], ".2f")),
+            define(macros, f"Abl{short}Slope", number(Decimal(r["slope_coverage_pct"]) / 100, "%")),
+        ]
+        if short == "TightFull":
+            cells = [rf"\textbf{{{c}}}" for c in cells]
+        ab_rows.append(cells)
+
+    ab_rows += [r"\midrule", r"\multicolumn{9}{@{}l}{\textit{Adaptive Huber-gated Kalman check (5-scenario Medium comparison)}} \\"]
+    for variant, short in (("Witness-Sched", "RkWitness"), ("Spatial-Kalman-Active", "RkKalman"), ("Adaptive-Kalman-Robust", "RkRobust")):
+        r = rk[variant, "pooled"]
+        cells = [
+            variant,
+            define(macros, f"{short}Single", number(r["single_recall"], "%")),
+            define(macros, f"{short}Cohort", number(r["cohort_recall"], "%")),
+            define(macros, f"{short}Corrupt", number(r["corrupt_recall"], "%")),
+            define(macros, f"{short}Pooled", number(r["pooled_recall"], "%")),
+            define(macros, f"{short}CleanFF", number(r["clean_false_fault"], "%")),
+            define(macros, f"{short}Risk", number(r["clean_session_risk"], "%")),
+            define(macros, f"{short}Delay", number(r["censored_latency_min"], ".2f")),
+            r"\textemdash" if short != "RkWitness" else "100.00",
+        ]
+        if short == "RkWitness":
+            cells = [rf"\textbf{{{c}}}" for c in cells]
+        ab_rows.append(cells)
+
+    ab_rows += [r"\midrule", r"\multicolumn{9}{@{}l}{\textit{Post-hoc diagnostic bet-spacing sensitivity (Medium, Clean/Single/Cohort/Ramp)}} \\"]
+    for ms, sec, tag in (("45000", "45", "FortyFive"), ("90000", "90", "Ninety"), ("120000", "120", "OneTwenty"), ("180000", "180", "OneEighty")):
+        r = bet[(ms,)]
+        cells = [
+            rf"Witness-Sched ($\Delta_{{\mathrm{{bet}}}}={sec}$~s)",
+            define(macros, f"Bet{tag}Single", number(r["single_recall"], "%")),
+            define(macros, f"Bet{tag}Cohort", number(r["cohort_recall"], "%")),
+            r"\textemdash",
+            define(macros, f"Bet{tag}Pooled", number(r["pooled_single_cohort_recall"], "%")),
+            define(macros, f"Bet{tag}CleanFF", number(r["clean_false_fault"], "%")),
+            define(macros, f"Bet{tag}Risk", number(r["clean_session_risk"], "%")),
+            define(macros, f"Bet{tag}Delay", number(r["cohort_censored_latency_min"], ".2f")),
+            define(macros, f"Bet{tag}Grants", count(r["grants_sent"])),
+        ]
+        ab_rows.append(cells)
+
+    ablation_tbl = table(
+        "AblationTable", "tab:ablation",
+        "Component Ablations, Adaptive Kalman Check, and Post-Hoc Bet-Spacing Sensitivity (Held-Out)",
+        ("Variant / configuration", "Single", "Cohort", "Corrupt", "Pooled", "Clean FF", "Clean risk", "Delay", "Slope / Grants"),
+        ab_rows,
+        r"Rates are percentages; Delay is deadline-censored latency (min; cohort delay in the $\Delta_{\mathrm{bet}}$ block). "
+        r"The rightmost column reports macro slope-transport coverage (\%) for ablations and total sent grants for $\Delta_{\mathrm{bet}}$. "
+        r"Adaptive-Kalman-Robust adds a $2.5\sigma$ Huber gate, $0.98$/10-min forgetting factor, and prefix-fitted threshold. "
+        r"All \ExtAuditedRuns{} extension replays passed equal-cap ledger auditing with 0 violations.",
+    )
+
+    # Table V: Multi-Fault Taxonomy & Critical-Amplitude Sweep
+    mf_policies = (
+        ("Witness-Sched", "Witness"),
+        ("Passive-Witness", "Passive"),
+        ("Whittle-AoI", "Whittle"),
+        ("Spatial-Kalman-Active", "Kalman"),
+        ("Adaptive-Conformal-AgeBlind", "Aci"),
+        ("Dynamic-PCA", "Pca"),
+    )
+    mf_rows = []
+    for pol, short in mf_policies:
+        step = mf["step_bias_3500", pol]
+        d20 = mf["drift_2000_subcrit", pol]
+        d25 = mf["drift_2500_boundary", pol]
+        d30 = mf["drift_3000_moderate", pol]
+        spk = mf["intermittent_spike_5000", pol]
+        stk = mf["stuck_at_ramp", pol]
+        cells = [
+            pol,
+            define(macros, f"Mf{short}Step", number(step["timely_fault_recall"], "%")),
+            define(macros, f"Mf{short}StepDelay", number(step["censored_latency_min"], ".2f")),
+            define(macros, f"Mf{short}DriftTwoFive", number(d25["timely_fault_recall"], "%")),
+            define(macros, f"Mf{short}DriftThree", number(d30["timely_fault_recall"], "%")),
+            define(macros, f"Mf{short}SubCrit", number(d20["target_fault_session_rate"], "%")),
+            define(macros, f"Mf{short}SpikeRisk", number(spk["target_fault_session_rate"], "%")),
+            define(macros, f"Mf{short}StuckSess", number(stk["target_fault_session_rate"], "%")),
+        ]
+        if short == "Witness":
+            cells = [rf"\textbf{{{c}}}" for c in cells]
+        mf_rows.append(cells)
+
+    multifault_tbl = table(
+        "MultiFaultTable", "tab:multifault",
+        "Multi-Fault Taxonomy, Critical-Amplitude Sweep, and Transient-Spike Immunity (Held-Out Medium)",
+        ("Policy", r"Step $\pm 3.5^\circ$C", "Step delay", r"Drift $\pm 2.5^\circ$C", r"Drift $\pm 3.0^\circ$C",
+         r"Sub-$\delta$ ($2.0^\circ$C)", r"Spike false latch $\downarrow$", "Stuck session"),
+        mf_rows,
+        r"Rates are percentages (192 runs/scenario); Step delay is deadline-censored latency (min). "
+        r"Spike false latch counts healthy targets falsely latched across three isolated $\pm 5.0^\circ$C single-sample glitches (lower is better). "
+        r"All six policies scored 0.00\% timely 15-min recall on silent stuck-at ramps because $\Delta y=0$ never triggers node-local uplinks; "
+        r"the last column reports full-session stuck detection.",
+    )
+
+    # Table VI: Second Independent Outdoor Dataset (EPFL SensorScope Grand-St-Bernard)
+    ss_manifest = json.loads((RESULTS / "sensorscope/manifest.json").read_text())
+    for name, expected in ss_manifest["output_sha256"].items():
+        if sha256((RESULTS / "sensorscope" / name).read_bytes()).hexdigest() != expected:
+            raise ValueError(f"SensorScope checksum mismatch for {name}")
+    ss_runs = read_csv("sensorscope/sensorscope_runs.csv")
+    ss_sum = indexed(read_csv("sensorscope/sensorscope_summary.csv"), "scenario", "policy")
+    define(macros, "SsRuns", count(ss_manifest["run_rows"]))
+    define(macros, "SsViolations", count(ss_manifest["equal_cap_audit"]["budget_violations"]))
+    define(macros, "SsStations", count(len(ss_manifest["station_ids"])))
+    define(macros, "SsRawStations", count(len(ss_manifest["station_ids"]) + len(ss_manifest["excluded_station_ids"])))
+    define(macros, "SsExcludedCount", count(len(ss_manifest["excluded_station_ids"])))
+    ws_ss = [r for r in ss_runs if r["policy"] == "Witness-Sched"]
+    ss_out_share = sum(int(r["outside_slope_samples"]) for r in ws_ss) / sum(int(r["witness_samples"]) for r in ws_ss)
+    define(macros, "SsOutsideShare", f"{100 * ss_out_share:.2f}")
+    ss_policies = (
+        ("Witness-Sched", "Witness"),
+        ("Passive-Witness", "Passive"),
+        ("Whittle-AoI", "Whittle"),
+        ("Correlated-AoI", "Correlated"),
+        ("Spatial-Kalman-Active", "Kalman"),
+        ("Dynamic-PCA", "Pca"),
+        ("Adaptive-Conformal-AgeBlind", "Aci"),
+        ("Oracle-Dense-Ref", "Dense"),
+    )
+    ss_rows = []
+    for pol, short in ss_policies:
+        if short == "Dense":
+            ss_rows.append(r"\midrule")
+        s1 = ss_sum["single_drift", pol]
+        sc = ss_sum["cohort_multi_drift", pol]
+        sm = ss_sum["drift_plus_event", pol]
+        sr = ss_sum["corrupted_ref_stress", pol]
+        cl = ss_sum["clean_background", pol]
+        rm = ss_sum["common_env_ramp", pol]
+        cells = [
+            pol,
+            define(macros, f"Ss{short}Single", number(s1["timely_fault_recall"], "%")),
+            define(macros, f"Ss{short}Cohort", number(sc["timely_fault_recall"], "%")),
+            define(macros, f"Ss{short}Mixed", number(sm["timely_fault_recall"], "%")),
+            define(macros, f"Ss{short}Corrupt", number(sr["timely_fault_recall"], "%")),
+            define(macros, f"Ss{short}CleanFF", number(cl["false_fault_rate"], "%")),
+            define(macros, f"Ss{short}RampFF", number(rm["event_false_fault_rate"], "%")),
+            define(macros, f"Ss{short}RampE", number(rm["physical_event_recall"], "%")),
+            define(macros, f"Ss{short}Risk", number(cl["first_latch_session_risk"], "%")),
+        ]
+        if short == "Witness":
+            cells = [rf"\textbf{{{c}}}" for c in cells]
+        ss_rows.append(cells)
+
+    sensorscope_tbl = table(
+        "SensorScopeTable", "tab:sensorscope",
+        r"Second Independent Dataset: EPFL SensorScope Grand-St-Bernard Outdoor Alpine WSN (20 Stations, 12 TX / 5 min)",
+        ("Policy", "Single", "Cohort", "Mixed", "Corrupt", "Clean FF", "Ramp FF", "Ramp E", "Clean risk"),
+        ss_rows,
+        r"Eight unseen alpine days (Sep.~29--Oct.~6, 2007; \SsRuns{} runs, 0 budget violations) after prefix-only commissioning on Sep.~26--28 "
+        r"(automatically excluding \SsExcludedCount{} broken stations). Because alpine microclimate swings exceed indoor $2.5^\circ$C caps, "
+        r"the Ville gate self-flags diagnostic 3-hit gains while the zero-byte outside-footprint panel covers \SsOutsideShare{}\% of Witness-Sched reports.",
+    )
+    return [ablation_tbl, multifault_tbl, sensorscope_tbl]
+
+
 def main():
     if subprocess.check_output(["git", "branch", "--show-current"], cwd=ROOT, text=True).strip() != "dev/tais-v2":
         raise SystemExit("Build the witness paper on dev/tais-v2")
     manifest = json.loads((RESULTS / "benchmark/manifest.json").read_text())
     calibration = json.loads((RESULTS / "feasibility/phase3_calibration.json").read_text())
+    esp32 = json.loads((RESULTS / "extensions/esp32s3_profile.json").read_text())
     inputs = ("summary.csv", "paired_effects.csv", "budget_frontier.csv",
               "blind_confirmatory.csv", "runs.csv")
     for relative in [*(f"benchmark/{name}" for name in inputs), *(f"figures/{name}" for name in FIGURES)]:
@@ -533,7 +764,8 @@ def main():
         frontier_table(macros, frontier, [cap["name"] for cap in manifest["budgets"]]),
         paired_table(macros, pairs),
         headline_table(macros, outage, frontier, "blind_confirmatory"),
-        gate_table(macros, manifest["audit"]),
+        gate_table(macros, manifest["audit"], esp32),
+        *extension_tables(macros),
     ]
     definitions = [rf"\newcommand{{\{key}}}{{{val}}}" for key, val in sorted(macros.items())]
     (PAPER / "generated_metrics.tex").write_text(
